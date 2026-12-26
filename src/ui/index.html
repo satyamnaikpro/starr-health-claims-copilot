@@ -183,14 +183,36 @@
       if (!r.ok) return;
       const c = r.data;
       const clauses = (c.policy_clauses || []).map(cl => `<span class="chip">Cl. ${cl}</span>`).join("") || "<span style='color:var(--muted)'>None</span>";
+      const canLoadFiles = c.files_available === true;
       const files = (c.files || []).map(f => {
+        const isImg = /\.(jpe?g|png|webp)$/i.test(f);
+        const typeLabel = isImg ? "IMG" : "PDF";
+        const typeColor = isImg ? "#38bdf8" : "#f59e0b";
         const href = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(f)}`;
-        return `<a class="chip" href="${href}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">${f}</a>`;
+        if (canLoadFiles) {
+          return `<a href="${href}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);text-decoration:none;font-size:12px;">
+            <span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:${typeColor};">${typeLabel}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f}</span>
+          </a>`;
+        }
+        return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px dashed var(--border);color:var(--muted);font-size:12px;">
+          <span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.05);color:${typeColor};">${typeLabel}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f}</span>
+        </div>`;
       }).join("");
-      const imgThumbs = (c.files || []).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).slice(0, 4).map(f => {
-        const src = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(f)}`;
-        return `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${f}" style="width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--border);margin-right:6px;" /></a>`;
-      }).join("");
+      const imgThumbs = canLoadFiles
+        ? (c.files || []).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).slice(0, 4).map(f => {
+            const src = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(f)}`;
+            return `<a href="${src}" target="_blank" rel="noopener" style="display:inline-block;">
+              <img src="${src}" alt="${f}" onerror="this.parentElement.style.display='none'" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />
+            </a>`;
+          }).join("")
+        : "";
+      const storageBanner = !canLoadFiles
+        ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);font-size:11.5px;color:#bae6fd;line-height:1.45;">
+            <strong>Serverless preview mode (bom1 Mumbai):</strong> Raw PII claim scans are excluded from Git for data-residency compliance. Connect object storage via <code>CLAIMS_FILE_BASE_URL</code> or run <code>docker compose up</code> to preview all 286 scans.
+          </div>`
+        : "";
       const events = (c.audit_events || []).map(ev => `
         <div class="audit-item">
           <strong>${ev.action}</strong> by ${ev.actor}<br/>
@@ -216,7 +238,12 @@
         </p>
         <div style="font-size:13px;margin-bottom:10px;"><strong>Reason:</strong> ${c.reason || "-"}</div>
         <div style="margin-bottom:10px;"><strong style="font-size:12px;">Cited Clauses:</strong><br/>${clauses}</div>
-        <div style="margin-bottom:14px;"><strong style="font-size:12px;">Claim Files (${c.file_count}):</strong><br/>${files}${imgThumbs ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;">${imgThumbs}</div>` : ""}</div>
+        <div style="margin-bottom:14px;">
+          <strong style="font-size:12px;">Claim Documents (${c.file_count})</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px;">${files}</div>
+          ${imgThumbs ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">${imgThumbs}</div>` : ""}
+          ${storageBanner}
+        </div>
         <div style="display:flex;gap:8px;align-items:end;margin-bottom:14px;">
           <div style="flex:1;">
             <label style="margin-top:0;">Hospital Network Status (M7 v2 Non-Network Co-Pay)</label>

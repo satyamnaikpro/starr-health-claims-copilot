@@ -215,6 +215,7 @@ class WorkbenchApp:
             self.enable_eval_hook = enable_eval_hook
         app_cfg = AppConfig.from_env()
         self.claims_dir = app_cfg.claims_dir
+        self.claims_file_base_url = os.getenv("CLAIMS_FILE_BASE_URL", "").strip().rstrip("/")
         self.eval_uploads_dir = eval_uploads_dir or (REPO_ROOT / "data" / "eval_uploads")
         self.claims_index = load_claims_index(app_cfg.claims_index_path)
         self.soap_client = soap_client or SOAPClient(SOAPConfig.from_env())
@@ -377,6 +378,15 @@ class WorkbenchApp:
                     policy_clauses = p.get("policy_clauses", [])
 
             avail = entry.local_availability(self.claims_dir)
+            if avail["downloaded"] > 0:
+                storage_mode = "local"
+                files_available = True
+            elif self.claims_file_base_url:
+                storage_mode = "remote"
+                files_available = True
+            else:
+                storage_mode = "serverless_metadata_only"
+                files_available = False
             items.append(
                 {
                     "claim_id": entry.claim_id,
@@ -384,6 +394,8 @@ class WorkbenchApp:
                     "file_count": len(entry.files),
                     "files": entry.files,
                     "downloaded": avail["downloaded"],
+                    "files_available": files_available,
+                    "storage_mode": storage_mode,
                     "decision": decision,
                     "payable_amount": payable_amount,
                     "policy_clauses": policy_clauses,
@@ -548,7 +560,13 @@ def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
                     target = (self.server_claims_dir() / safe_claim / safe_file).resolve()
                     base_dir = self.server_claims_dir().resolve()
                     if base_dir not in target.parents or not target.exists() or not target.is_file():
-                        self._send_json(404, {"error": "File not found"})
+                        if app.claims_file_base_url:
+                            remote_url = f"{app.claims_file_base_url}/{safe_claim}/{safe_file}"
+                            self.send_response(302)
+                            self.send_header("Location", remote_url)
+                            self.end_headers()
+                            return
+                        self._send_json(404, {"error": "File not mounted on this deployment"})
                         return
                     data = target.read_bytes()
                     ctype = _FILE_CONTENT_TYPES.get(target.suffix.lower(), "application/octet-stream")
