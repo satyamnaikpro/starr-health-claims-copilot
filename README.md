@@ -66,6 +66,8 @@ python -m src.batch_run --out data/adjudications_60.json
 | Phase 5: LLM Reasoning & Audit Log | Complete (live verified) | Grounded synthesizer + clause guardrail, SHA-256 hash-chained `ImmutableAuditLog`, `ClaimsCopilotPipeline` E2E orchestrator |
 | Phase 6: Officer Workbench UI & API | Complete (live on Vercel) | Zero-dependency UI + REST API (`bom1` Mumbai), HttpOnly signed cookie auth, calculation breakdown table, clickable docs / `CLAIMS_FILE_BASE_URL` |
 | Phase 8: M7 Change Request (`v2` Rules) | Complete (live verified) | Date-versioned `v1`/`v2` (`2027-01-01`), day-care Cl. 4.1/4.2 bypass, non-network 15% co-pay (30% cap), exact `POST`/`GET /api/eval/claims`, UI network toggle |
+| Phase 9: M5 Source Links, G1 F1 & Chat | Complete (live verified) | `field_sources` click-to-preview modal links, `Avg TAT` KPI (`4.5s`), `98.0%` Macro Field F1, single-claim grounded `Ask Copilot` chat |
+| Phase 10: 60/60 Seed, Postgres & Hindi OCR | Complete (live verified) | All **60/60** claims pre-loaded (`approve: 23`, `partial: 21`, `query: 7`, `reject: 9`), optional Mumbai Postgres store, Devanagari/Hindi OCR normalizer, Dark/Light mode |
 
 ---
 
@@ -105,6 +107,24 @@ Run reproducibly with `python sandbox/run_evals.py --m7`:
 - **Deterministic Rules + Fraud + Audit Log**: `<5ms` per claim (zero LLM cost).
 
 See [CHANGELOG.md](./CHANGELOG.md) for full M7 rollout safety details (in-flight queue pinning via `rules_version`). See [ARCHITECTURE.md](./ARCHITECTURE.md) for the M1 5-officer pilot rollout plan, risk register, and India data residency design.
+
+---
+
+## 60-Second Evaluator Quick Tour
+
+1. Open **[https://starr-health-claims-copilot-phi.vercel.app](https://starr-health-claims-copilot-phi.vercel.app)** in a fresh **incognito** window.
+2. Sign in with **`officer@starrhealth.local`** / **`StarrDemo@2026`** (protected by signed `HttpOnly; SameSite=Lax` cookies).
+3. Inspect the **7 KPI cards** (`60` claims pre-loaded: `23` Approve · `21` Partial · `7` Query · `9` Reject · `Avg TAT` · `Audit Chain: VERIFIED`).
+4. Click **`CLM008`** (planted `total_mismatch` fraud) or **`CLM016`** (planted `impossible_dates` fraud):
+   - Click any **Source Page** pill to open the real PDF/JPG inside the **in-app preview modal card** (served from Mumbai `ap-south-1` storage).
+   - Inspect the **Deterministic Calculation Breakdown** table and cited clauses.
+   - Ask **`Ask Copilot`** (*"Why this payout?"* / *"Any fraud flags?"*).
+5. Toggle **Light / Dark Mode** in the top bar right, and switch sidebar tabs (**Fraud Alerts**, **Audit Log**, **Policy Rules v1/v2**).
+
+### Walkthrough Answers
+- **What stayed out of the LLM and why?** All financial math & eligibility (Cl. `1.3`, `3.1`, `3.2`, `4.1`–`4.3`, `5.1`, `5.2`, `6.1`, and M7 `v2` day-care / non-network co-pay) run deterministically in `src/rules/engine.py`. LLMs only transcribe documents and optionally rephrase explanations (verified by a strict clause-citation guardrail).
+- **How can an officer trust a number?** Every claim exposes a line-by-line calculation trace, exact policy clause citations, clickable source-page document previews, Clause `7.4` fraud flags, and a SHA-256 hash-chained `ImmutableAuditLog` (including logged overrides).
+- **How was M7 rolled out without breaking queued claims?** Rules are date-versioned by `admission_date` (`v1` `< 2027-01-01`, `v2` `>= 2027-01-01`) and `rules_version` is pinned in every adjudication result and audit event — verified with `6/6` exact M7 evals (`INR 0.00` MAE).
 
 ---
 
