@@ -39,6 +39,7 @@ from src.ingestion import GeminiVisionOCRProvider, IngestionQueue, LocalTextOCRP
 from src.ingestion.models import BillLineItem, ExtractedClaimData, PageDocument
 from src.pipeline import ClaimsCopilotPipeline
 from src.reasoning.audit_log import ImmutableAuditLog
+from src.storage import PostgresStore
 
 SESSION_COOKIE = "starr_session"
 SESSION_TTL_SECONDS = 8 * 3600
@@ -223,6 +224,7 @@ class WorkbenchApp:
         self.claims_file_base_url = os.getenv("CLAIMS_FILE_BASE_URL", "").strip().rstrip("/")
         self.eval_uploads_dir = eval_uploads_dir or (REPO_ROOT / "data" / "eval_uploads")
         self.eval_jobs_dir = self.audit_log.path.parent / "eval_jobs"
+        self.pg_store = PostgresStore()
         self.claims_index = load_claims_index(app_cfg.claims_index_path)
         self.seed_decisions: dict[str, dict[str, Any]] = {}
         seed_path = REPO_ROOT / "seed_decisions.json"
@@ -244,6 +246,7 @@ class WorkbenchApp:
         self._eval_claims: dict[str, tuple[ExtractedClaimData, MemberProfile | None, dict[str, Any]]] = {}
 
     def _persist_eval_job(self, claim_id: str, job: dict[str, Any]) -> None:
+        self.pg_store.save_eval_job(claim_id, job)
         try:
             self.eval_jobs_dir.mkdir(parents=True, exist_ok=True)
             (self.eval_jobs_dir / f"{Path(claim_id).name}.json").write_text(
@@ -253,6 +256,9 @@ class WorkbenchApp:
             return
 
     def _load_eval_job(self, claim_id: str) -> dict[str, Any] | None:
+        pg_job = self.pg_store.load_eval_job(claim_id)
+        if pg_job is not None:
+            return pg_job
         path = self.eval_jobs_dir / f"{Path(claim_id).name}.json"
         if not path.exists():
             return None
@@ -677,7 +683,15 @@ def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
 
             if path == "/api/health":
                 ok, err = app.audit_log.verify_integrity()
-                self._send_json(200, {"status": "ok", "audit_integrity_ok": ok, "audit_error": err})
+                self._send_json(
+                    200,
+                    {
+                        "status": "ok",
+                        "audit_integrity_ok": ok,
+                        "audit_error": err,
+                        "storage_backend": "postgres" if app.pg_store.enabled else "file",
+                    },
+                )
                 return
 
             # Official Test Hook: GET /api/eval/claims and GET /api/eval/claims/{claim_id}

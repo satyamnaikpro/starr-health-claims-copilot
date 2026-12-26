@@ -48,12 +48,14 @@ from src.ingestion import (
     classify_document_type,
     deduplicate_pages,
     extract_claim_entities,
+    normalize_hindi_terms,
 )
 from src.api import WorkbenchApp, start_workbench_server
 from src.fraud import CrossClaimIndex, detect_fraud_and_inconsistencies
 from src.pipeline import ClaimsCopilotPipeline
 from src.reasoning import ImmutableAuditLog, synthesize_adjudication
 from src.rules import evaluate_claim_rules
+from src.storage import PostgresStore
 
 
 # ---------------------------------------------------------------------------
@@ -966,6 +968,56 @@ def test_m7_v2_rules_and_eval_hook() -> None:
             app.shutdown()
 
 
+# ---------------------------------------------------------------------------
+# 12. Bonus: Handwritten Hindi / Devanagari OCR Normalization & Postgres Fallback
+# ---------------------------------------------------------------------------
+def test_hindi_ocr_and_postgres_fallback() -> None:
+    raw_hi = (
+        "डिस्चार्ज सारांश\n"
+        "मरीज का नाम: Ramesh Verma\n"
+        "Policy Number: STH2400074\n"
+        "भर्ती तिथि: 2027-01-15\n"
+        "छुट्टी तिथि: 2027-01-15\n"
+        "निदान: मोतियाबिंद\n"
+        "डे केयर प्रक्रिया\n"
+    )
+    norm = normalize_hindi_terms(raw_hi)
+    assert "Cataract" in norm and "day care" in norm and "Discharge Summary" in norm
+
+    page = PageDocument(
+        page_id="CLM-HI:p1",
+        source_file="hindi_rx.jpg",
+        page_number=1,
+        file_type="image",
+        raw_bytes_hash="hi-hash-1",
+        raw_text=raw_hi,
+    )
+    ex = extract_claim_entities("CLM-HI", [page])
+    assert ex.patient_name == "Ramesh Verma"
+    assert ex.admission_date == "2027-01-15"
+    assert ex.discharge_date == "2027-01-15"
+    assert "cataract" in (ex.diagnosis or "").lower()
+    assert ex.field_sources.get("diagnosis") == "hindi_rx.jpg"
+
+    member = MemberProfile("STH2400074", "Starr Smart Health", 52, 500000.0, "2022-01-01", 0.0)
+    ex.line_items = [
+        BillLineItem("Room Rent", "room_rent", 12000.0),
+        BillLineItem("Surgeon Fee", "surgeon_fee", 38000.0),
+    ]
+    ex.computed_line_items_total = 50000.0
+    ex.room_rent_per_day = 12000.0
+    ex.days = 1
+    res = evaluate_claim_rules(ex, member)
+    assert res.rules_version == "v2" and res.claim_type == "daycare"
+    assert res.payable_amount == 40000  # Cataract cap, Cl. 4.1/4.2 bypassed
+
+    # PostgresStore cleanly falls back when DATABASE_URL is sqlite / empty
+    pg = PostgresStore(database_url="sqlite:///./data/local.db")
+    assert pg.enabled is False
+    pg.save_eval_job("TEST", {"status": "ready", "result": None})  # no-op, never crashes
+    assert pg.load_eval_job("TEST") is None
+
+
 def main() -> None:
     tests = [
         ("SOAPClient Session Expiry, Cache & Single-Flight", test_soap_client_session_cache_and_single_flight),
@@ -979,6 +1031,7 @@ def main() -> None:
         ("Reasoning Guardrail, Audit Log & E2E Pipeline", test_reasoning_audit_and_pipeline),
         ("Officer Workbench API & Incognito Auth", test_workbench_api_and_incognito_auth),
         ("M7 v2 Rules, Day-Care, Non-Network & Eval Hook", test_m7_v2_rules_and_eval_hook),
+        ("Hindi/Devanagari OCR & Postgres Fallback", test_hindi_ocr_and_postgres_fallback),
     ]
     print("Running Starr Health Claims Copilot Sandbox Smoke Tests...")
     for name, fn in tests:

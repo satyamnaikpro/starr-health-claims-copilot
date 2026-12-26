@@ -14,6 +14,49 @@ from typing import Protocol
 
 from src.ingestion.models import BillLineItem, ExtractedClaimData, PageDocument
 
+# Hindi (Devanagari) -> English medical/billing normalization for Bonus handwritten Hindi support.
+HINDI_TERM_MAP: dict[str, str] = {
+    "मोतियाबिंद": "Cataract",
+    "डेंगू बुखार": "Dengue fever",
+    "डेंगू": "Dengue fever",
+    "टायफाइड": "Typhoid fever",
+    "निमोनिया": "Pneumonia",
+    "गुर्दे की पथरी": "Kidney stones",
+    "पथरी": "Kidney stones",
+    "हर्निया": "Inguinal hernia",
+    "घुटने का प्रत्यारोपण": "Knee replacement",
+    "डे केयर": "day care",
+    "दवाइयाँ": "Pharmacy",
+    "दवाई": "Pharmacy",
+    "दवाएं": "Pharmacy",
+    "जांच": "Diagnostics",
+    "नर्सिंग": "Nursing charges",
+    "कमरा किराया": "Room rent",
+    "डिस्चार्ज सारांश": "Discharge Summary",
+    "पर्ची": "Prescription",
+    "अंतिम बिल": "Final Bill",
+    "निदान": "Diagnosis",
+    "मरीज का नाम": "Patient Name",
+    "भर्ती तिथि": "Admission Date",
+    "छुट्टी तिथि": "Discharge Date",
+    "कुल राशि": "Total Billed",
+    "दस्ताने": "Gloves",
+    "प्रसाधन सामग्री": "Toiletries",
+}
+
+
+def normalize_hindi_terms(text: str) -> str:
+    """Annotate common Devanagari medical & billing terms with English equivalents."""
+    if not text:
+        return text
+    out = text
+    # Replace longest terms first so compound phrases match cleanly.
+    for hi, en in sorted(HINDI_TERM_MAP.items(), key=lambda kv: -len(kv[0])):
+        if hi in out and en.lower() not in out.lower():
+            out = out.replace(hi, f"{hi} ({en})")
+    return out
+
+
 DOC_TYPE_KEYWORDS: dict[str, tuple[str, ...]] = {
     "final_bill": ("final bill", "hospital bill", "invoice", "total billed", "bill total", "net payable", "charges"),
     "discharge_summary": ("discharge summary", "admission date", "discharge date", "diagnosis", "clinical summary"),
@@ -121,7 +164,9 @@ def _is_placeholder(val: str | None) -> bool:
 def extract_claim_entities(claim_id: str, pages: list[PageDocument]) -> ExtractedClaimData:
     """Aggregate unique pages into structured ExtractedClaimData."""
     active_pages = [p for p in pages if not p.is_duplicate]
-    combined = "\n".join(p.raw_text for p in active_pages if p.raw_text)
+    # Normalize any raw Devanagari terms without mutating original page text.
+    normalized_texts = [normalize_hindi_terms(p.raw_text) for p in active_pages if p.raw_text]
+    combined = "\n".join(normalized_texts)
 
     data = ExtractedClaimData(
         claim_id=claim_id,
@@ -131,19 +176,20 @@ def extract_claim_entities(claim_id: str, pages: list[PageDocument]) -> Extracte
     )
 
     patterns = {
-        "patient_name": r"(?:patient(?:\s*name)?|insured\s*name|member\s*name)\s*[:\-]\s*([A-Za-z][A-Za-z .]{1,50})",
-        "hospital_name": r"(?:hospital(?:\s*name)?)\s*[:\-]\s*([A-Za-z0-9][A-Za-z0-9 .&,-]{1,60})",
-        "policy_number": r"(?:policy(?:\s*(?:no|number))?)\s*[:\-]\s*(STH\d{6,10})",
-        "admission_date": r"(?:admission\s*date|date\s*of\s*admission|admitted|doa)\s*[:\-]\s*([0-9/\-]{8,10})",
-        "discharge_date": r"(?:discharge\s*date|date\s*of\s*discharge|discharged|dod)\s*[:\-]\s*([0-9/\-]{8,10})",
-        "diagnosis": r"(?:diagnosis|primary\s*diagnosis)\s*[:\-]\s*([A-Za-z][A-Za-z0-9 ,/().\-]{1,60})",
+        "patient_name": r"(?:patient(?:\s*name)?|insured\s*name|member\s*name|मरीज\s*का\s*नाम)(?:\s*\([^)]*\))?\s*[:\-]\s*([A-Za-z][A-Za-z .]{1,50})",
+        "hospital_name": r"(?:hospital(?:\s*name)?)(?:\s*\([^)]*\))?\s*[:\-]\s*([A-Za-z0-9][A-Za-z0-9 .&,-]{1,60})",
+        "policy_number": r"(?:policy(?:\s*(?:no|number))?)(?:\s*\([^)]*\))?\s*[:\-]\s*(STH\d{6,10})",
+        "admission_date": r"(?:admission\s*date|date\s*of\s*admission|admitted|doa|भर्ती\s*तिथि)(?:\s*\([^)]*\))?\s*[:\-]\s*([0-9/\-]{8,10})",
+        "discharge_date": r"(?:discharge\s*date|date\s*of\s*discharge|discharged|dod|छुट्टी\s*तिथि)(?:\s*\([^)]*\))?\s*[:\-]\s*([0-9/\-]{8,10})",
+        "diagnosis": r"(?:diagnosis|primary\s*diagnosis|निदान)(?:\s*\([^)]*\))?\s*[:\-]\s*([^\n]{2,60})",
     }
     for field_name, pattern in patterns.items():
         found = False
         for page in active_pages:
             if not page.raw_text:
                 continue
-            for m in re.finditer(pattern, page.raw_text, re.IGNORECASE):
+            page_txt = normalize_hindi_terms(page.raw_text)
+            for m in re.finditer(pattern, page_txt, re.IGNORECASE):
                 val = m.group(1).strip().splitlines()[0].strip()
                 if _is_placeholder(val):
                     continue

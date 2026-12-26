@@ -28,13 +28,15 @@ _MIME_TYPES: dict[str, str] = {
 }
 
 _OCR_PROMPT = (
-    "Transcribe ALL visible text from this health insurance claim document verbatim. "
+    "Transcribe ALL visible text from this health insurance claim document verbatim (including handwritten English or Hindi/Devanagari text). "
     "Do NOT perform any calculations, totals, or adjudication decisions. "
+    "If any text is in Hindi (Devanagari), transcribe the original Hindi AND provide the English equivalent in parentheses for medical terms, "
+    "diagnoses, document types, and bill line items (e.g., मोतियाबिंद (Cataract), डे केयर (day care), डेंगू (Dengue fever), दवाइयाँ (Pharmacy)). "
     "Output clean plain text using 'Key: Value' lines for metadata "
     "(Document Type, Patient Name, Hospital Name, Policy Number, Admission Date, Discharge Date, "
     "Diagnosis, Room (copy full Room line verbatim including 'ICU' if present), Room Type (ICU or Normal), Room Rent per day, Days, Total Billed) and one 'Item Description: Amount' line "
     "per itemized bill line. Preserve exact numbers and dates as printed (ISO YYYY-MM-DD if clear). "
-    "If the document mentions 'day care' or 'day-care', include that phrase verbatim."
+    "If the document mentions 'day care', 'day-care', or 'डे केयर', include 'day care' verbatim."
 )
 
 

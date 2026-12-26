@@ -1172,5 +1172,1880 @@
     ],
     "duplicate_page_count": 0,
     "processing_ms": 3471.8
+  },
+  "CLM021": {
+    "claim_id": "CLM021",
+    "policy_number": "STH2402627",
+    "decision": "approve",
+    "payable_amount": 143800,
+    "total_billed": 143800.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Naveen Menon",
+      "hospital_name": "City Care Hospital",
+      "admission_date": "2026-11-07",
+      "discharge_date": "2026-11-11",
+      "diagnosis": "Fracture of radius (S52.5)",
+      "total_billed": 143800.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_02.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 26249.3
+  },
+  "CLM022": {
+    "claim_id": "CLM022",
+    "policy_number": "STH2402183",
+    "decision": "approve",
+    "payable_amount": 97400,
+    "total_billed": 97400.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Ramesh Iyer",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-11-05",
+      "discharge_date": "2026-11-11",
+      "diagnosis": "Typhoid fever (A01.0)",
+      "total_billed": 97400.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "IMG_8284.jpg",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 12778.1
+  },
+  "CLM023": {
+    "claim_id": "CLM023",
+    "policy_number": "STH2401332",
+    "decision": "query",
+    "payable_amount": 38000,
+    "total_billed": 38000.0,
+    "policy_clauses": [
+      "7.4"
+    ],
+    "reason": "Patient name differs across claim documents (clause 7.4); Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [
+      "name_age_mismatch"
+    ],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Rekha Bhatt",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-10-05",
+      "discharge_date": "2026-10-09",
+      "diagnosis": "Typhoid fever (A01.0)",
+      "total_billed": 38000.0
+    },
+    "field_sources": {
+      "patient_name": "scan_02.pdf",
+      "hospital_name": "scan_02.pdf",
+      "policy_number": "IMG_7868.jpg",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_04.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 8550.1
+  },
+  "CLM024": {
+    "claim_id": "CLM024",
+    "policy_number": "STH2400111",
+    "decision": "approve",
+    "payable_amount": 110700,
+    "total_billed": 110700.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Mohan Pillai",
+      "hospital_name": "Shree Sai Nursing Home",
+      "admission_date": "2026-10-06",
+      "discharge_date": "2026-10-10",
+      "diagnosis": "Acute appendicitis (K35.8)",
+      "total_billed": 110700.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_8417.jpg",
+      "hospital_name": "scan_02.pdf",
+      "policy_number": "IMG_8417.jpg",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_05.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 99906.9
+  },
+  "CLM025": {
+    "claim_id": "CLM025",
+    "policy_number": "STH2400851",
+    "decision": "partial",
+    "payable_amount": 45400,
+    "total_billed": 56750.0,
+    "policy_clauses": [
+      "6.1"
+    ],
+    "reason": "Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 56750.0,
+        "deduction": 11350.0,
+        "after_amount": 45400.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Arvind Naidu",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-11-17",
+      "discharge_date": "2026-11-23",
+      "diagnosis": "Dengue fever (A90)",
+      "total_billed": 56750.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_7887.jpg",
+      "admission_date": "IMG_6516.jpg",
+      "discharge_date": "IMG_6516.jpg",
+      "diagnosis": "IMG_6516.jpg",
+      "total_billed": "scan_05.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 12127.0
+  },
+  "CLM026": {
+    "claim_id": "CLM026",
+    "policy_number": "STH2401369",
+    "decision": "approve",
+    "payable_amount": 98900,
+    "total_billed": 98900.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Naveen Menon",
+      "hospital_name": "City Care Hospital",
+      "admission_date": "2026-10-11",
+      "discharge_date": "2026-10-14",
+      "diagnosis": "Kidney stones (N20.0)",
+      "total_billed": 98900.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_2568.jpg",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 10531.2
+  },
+  "CLM027": {
+    "claim_id": "CLM027",
+    "policy_number": "STH2401998",
+    "decision": "partial",
+    "payable_amount": 40000,
+    "total_billed": 110000.0,
+    "policy_clauses": [
+      "4.3"
+    ],
+    "reason": "Cataract sub-limit INR 40,000 (clause 4.3)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 40,000)",
+        "before_amount": 110000.0,
+        "deduction": 70000.0,
+        "after_amount": 40000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Lalitha Saxena",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-10-11",
+      "discharge_date": "2026-10-12",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 110000.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_03.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_03.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 10206.1
+  },
+  "CLM028": {
+    "claim_id": "CLM028",
+    "policy_number": "STH2401924",
+    "decision": "partial",
+    "payable_amount": 35000,
+    "total_billed": 103700.0,
+    "policy_clauses": [
+      "4.3"
+    ],
+    "reason": "Cataract sub-limit INR 35,000 (clause 4.3)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 35,000)",
+        "before_amount": 103700.0,
+        "deduction": 68700.0,
+        "after_amount": 35000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Arvind Menon",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-30",
+      "discharge_date": "2026-10-31",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 103700.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_03.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 12671.8
+  },
+  "CLM029": {
+    "claim_id": "CLM029",
+    "policy_number": "STH2402109",
+    "decision": "query",
+    "payable_amount": 0.0,
+    "total_billed": 107000.0,
+    "policy_clauses": [
+      "3.2",
+      "7.4"
+    ],
+    "reason": "Patient name differs across claim documents (clause 7.4); Specific 24-month waiting period for kidney stone not completed (19 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [
+      "name_age_mismatch"
+    ],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 107000.0,
+        "deduction": 107000.0,
+        "after_amount": 0.0,
+        "note": "19m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Geeta Das",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-23",
+      "discharge_date": "2026-10-26",
+      "diagnosis": "Kidney stones (N20.0)",
+      "total_billed": 107000.0
+    },
+    "field_sources": {
+      "patient_name": "scan_02.pdf",
+      "hospital_name": "scan_02.pdf",
+      "policy_number": "IMG_5943.jpg",
+      "admission_date": "scan_04.pdf",
+      "discharge_date": "scan_04.pdf",
+      "diagnosis": "IMG_7569.jpg",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 12399.9
+  },
+  "CLM030": {
+    "claim_id": "CLM030",
+    "policy_number": "STH2402442",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 103000.0,
+    "policy_clauses": [
+      "3.2"
+    ],
+    "reason": "Specific 24-month waiting period for cataract not completed (17 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 103000.0,
+        "deduction": 103000.0,
+        "after_amount": 0.0,
+        "note": "17m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Rekha Pillai",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-11-23",
+      "discharge_date": "2026-11-24",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 103000.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_04.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 46241.4
+  },
+  "CLM031": {
+    "claim_id": "CLM031",
+    "policy_number": "STH2401665",
+    "decision": "query",
+    "payable_amount": 85920,
+    "total_billed": 107400.0,
+    "policy_clauses": [
+      "6.1",
+      "7.4"
+    ],
+    "reason": "Patient name differs across claim documents (clause 7.4); Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [
+      "name_age_mismatch"
+    ],
+    "calculation_trace": [
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 107400.0,
+        "deduction": 21480.0,
+        "after_amount": 85920.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Mohan Das",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-15",
+      "discharge_date": "2026-10-20",
+      "diagnosis": "Kidney stones (N20.0)",
+      "total_billed": 107400.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_04.pdf",
+      "admission_date": "IMG_2052.jpg",
+      "discharge_date": "IMG_2052.jpg",
+      "diagnosis": "IMG_2052.jpg",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 13534.9
+  },
+  "CLM032": {
+    "claim_id": "CLM032",
+    "policy_number": "STH2400222",
+    "decision": "approve",
+    "payable_amount": 35950,
+    "total_billed": 35950.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Lalitha Bhatt",
+      "hospital_name": "Lalitha Bhatt",
+      "admission_date": "2026-10-04",
+      "discharge_date": "2026-10-07",
+      "diagnosis": "Typhoid fever (A01.0)",
+      "total_billed": 35950.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_1302.jpg",
+      "hospital_name": "IMG_1302.jpg",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_06.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 12738.3
+  },
+  "CLM033": {
+    "claim_id": "CLM033",
+    "policy_number": "STH2402220",
+    "decision": "approve",
+    "payable_amount": 125200,
+    "total_billed": 126800.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 126800.0,
+        "deduction": 1600.0,
+        "after_amount": 125200.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Rekha Naidu",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-11-08",
+      "discharge_date": "2026-11-13",
+      "diagnosis": "Inguinal hernia (K40.9)",
+      "total_billed": 126800.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_6439.jpg",
+      "hospital_name": "IMG_6439.jpg",
+      "policy_number": "IMG_9295.jpg",
+      "admission_date": "scan_03.pdf",
+      "discharge_date": "scan_03.pdf",
+      "diagnosis": "scan_03.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 88541.1
+  },
+  "CLM034": {
+    "claim_id": "CLM034",
+    "policy_number": "STH2401110",
+    "decision": "approve",
+    "payable_amount": 52850,
+    "total_billed": 52850.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Geeta Chauhan",
+      "hospital_name": "Geeta Chauhan",
+      "admission_date": "2026-10-06",
+      "discharge_date": "2026-10-11",
+      "diagnosis": "Not provided",
+      "total_billed": 52850.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_5698.jpg",
+      "hospital_name": "IMG_5698.jpg",
+      "policy_number": "IMG_5829.jpg",
+      "admission_date": "IMG_3526.jpg",
+      "discharge_date": "IMG_3526.jpg",
+      "diagnosis": "IMG_5698.jpg",
+      "total_billed": "scan_05.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 10726.3
+  },
+  "CLM035": {
+    "claim_id": "CLM035",
+    "policy_number": "STH2403219",
+    "decision": "partial",
+    "payable_amount": 87737,
+    "total_billed": 143350.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "5.1",
+      "6.1"
+    ],
+    "reason": "Proportionate deduction at 71.4% applied (clauses 4.1, 4.2); Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 143350.0,
+        "deduction": 250.0,
+        "after_amount": 143100.0,
+        "note": ""
+      },
+      {
+        "clause": "4.1",
+        "label": "NORMAL Room Rent Cap (INR 5,000/day)",
+        "before_amount": 143100.0,
+        "deduction": 12000.0,
+        "after_amount": 131100.0,
+        "note": "Actual INR 7,000/day x 6d"
+      },
+      {
+        "clause": "4.2",
+        "label": "Proportionate Deduction",
+        "before_amount": 131100.0,
+        "deduction": 21428.57,
+        "after_amount": 109671.43,
+        "note": "Ratio 0.7143 applied to nursing/doctor/surgeon/anaesthetist/OT"
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 109671.43,
+        "deduction": 21934.29,
+        "after_amount": 87737.14,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Venkat Iyer",
+      "hospital_name": "City Care Hospital",
+      "admission_date": "2026-11-10",
+      "discharge_date": "2026-11-16",
+      "diagnosis": "Inguinal hernia (K40.9)",
+      "total_billed": 143350.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "IMG_3333.jpg",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id",
+      "prescription"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 10295.8
+  },
+  "CLM036": {
+    "claim_id": "CLM036",
+    "policy_number": "STH2400740",
+    "decision": "approve",
+    "payable_amount": 95750,
+    "total_billed": 95750.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Prakash Bhatt",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-10-06",
+      "discharge_date": "2026-10-08",
+      "diagnosis": "Kidney stones (N20.0)",
+      "total_billed": 95750.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_2968.jpg",
+      "hospital_name": "IMG_2968.jpg",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "IMG_6732.jpg",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 11498.9
+  },
+  "CLM037": {
+    "claim_id": "CLM037",
+    "policy_number": "STH2402923",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 76550.0,
+    "policy_clauses": [
+      "3.2"
+    ],
+    "reason": "Specific 24-month waiting period for inguinal hernia not completed (18 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 76550.0,
+        "deduction": 76550.0,
+        "after_amount": 0.0,
+        "note": "18m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Naveen Menon",
+      "hospital_name": "City Care Hospital",
+      "admission_date": "2026-11-10",
+      "discharge_date": "2026-11-15",
+      "diagnosis": "Inguinal hernia (K40.9)",
+      "total_billed": 76550.0
+    },
+    "field_sources": {
+      "patient_name": "scan_02.pdf",
+      "hospital_name": "scan_02.pdf",
+      "policy_number": "IMG_3170.jpg",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_02.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id",
+      "prescription"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 37154.4
+  },
+  "CLM038": {
+    "claim_id": "CLM038",
+    "policy_number": "STH2402849",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 117900.0,
+    "policy_clauses": [
+      "3.2"
+    ],
+    "reason": "Specific 24-month waiting period for cataract not completed (5 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 117900.0,
+        "deduction": 117900.0,
+        "after_amount": 0.0,
+        "note": "5m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Mohan Agarwal",
+      "hospital_name": "Lotus Eye Centre",
+      "admission_date": "2026-10-15",
+      "discharge_date": "2026-10-16",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 117900.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_05.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 19193.8
+  },
+  "CLM039": {
+    "claim_id": "CLM039",
+    "policy_number": "STH2402035",
+    "decision": "approve",
+    "payable_amount": 124600,
+    "total_billed": 124600.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Lalitha Chauhan",
+      "hospital_name": "Medipoint Hospital",
+      "admission_date": "2026-11-25",
+      "discharge_date": "2026-11-30",
+      "diagnosis": "Fracture of radius (S52.5)",
+      "total_billed": 124600.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_03.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 17189.6
+  },
+  "CLM040": {
+    "claim_id": "CLM040",
+    "policy_number": "STH2402590",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 114200.0,
+    "policy_clauses": [
+      "3.2"
+    ],
+    "reason": "Specific 24-month waiting period for cataract not completed (19 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 114200.0,
+        "deduction": 114200.0,
+        "after_amount": 0.0,
+        "note": "19m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Prakash Pillai",
+      "hospital_name": "Lotus Eye Centre",
+      "admission_date": "2026-11-25",
+      "discharge_date": "2026-11-26",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 114200.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "IMG_5233.jpg",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 13112.3
+  },
+  "CLM041": {
+    "claim_id": "CLM041",
+    "policy_number": "STH2400185",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 103700.0,
+    "policy_clauses": [
+      "3.2"
+    ],
+    "reason": "Specific 24-month waiting period for kidney stone not completed (7 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 103700.0,
+        "deduction": 103700.0,
+        "after_amount": 0.0,
+        "note": "7m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Rekha Menon",
+      "hospital_name": "Medipoint Hospital",
+      "admission_date": "2026-11-01",
+      "discharge_date": "2026-11-04",
+      "diagnosis": "Kidney stones (N20.0)",
+      "total_billed": 103700.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 10161.7
+  },
+  "CLM042": {
+    "claim_id": "CLM042",
+    "policy_number": "STH2403182",
+    "decision": "approve",
+    "payable_amount": 108450,
+    "total_billed": 108450.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Dinesh Naidu",
+      "hospital_name": "Medipoint Hospital",
+      "admission_date": "2026-11-16",
+      "discharge_date": "2026-11-21",
+      "diagnosis": "Inguinal hernia (K40.9)",
+      "total_billed": 108450.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_9971.jpg",
+      "hospital_name": "IMG_9971.jpg",
+      "policy_number": "scan_04.pdf",
+      "admission_date": "IMG_9971.jpg",
+      "discharge_date": "IMG_9971.jpg",
+      "diagnosis": "IMG_9971.jpg",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 14789.6
+  },
+  "CLM043": {
+    "claim_id": "CLM043",
+    "policy_number": "STH2400925",
+    "decision": "partial",
+    "payable_amount": 24000,
+    "total_billed": 96400.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "6.1"
+    ],
+    "reason": "Cataract sub-limit INR 30,000 (clause 4.3); Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 30,000)",
+        "before_amount": 96400.0,
+        "deduction": 66400.0,
+        "after_amount": 30000.0,
+        "note": ""
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 30000.0,
+        "deduction": 6000.0,
+        "after_amount": 24000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Rekha Kulkarni",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-11-23",
+      "discharge_date": "2026-11-24",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 96400.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "IMG_7677.jpg",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 12573.3
+  },
+  "CLM044": {
+    "claim_id": "CLM044",
+    "policy_number": "STH2400666",
+    "decision": "approve",
+    "payable_amount": 88400,
+    "total_billed": 88400.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Venkat Pillai",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-18",
+      "discharge_date": "2026-10-22",
+      "diagnosis": "Typhoid fever (A01.0)",
+      "total_billed": 88400.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_03.pdf",
+      "admission_date": "scan_03.pdf",
+      "discharge_date": "scan_03.pdf",
+      "diagnosis": "IMG_4411.jpg",
+      "total_billed": "scan_03.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 192385.4
+  },
+  "CLM045": {
+    "claim_id": "CLM045",
+    "policy_number": "STH2400888",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 123300.0,
+    "policy_clauses": [
+      "3.2"
+    ],
+    "reason": "Specific 24-month waiting period for kidney stone not completed (11 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 123300.0,
+        "deduction": 123300.0,
+        "after_amount": 0.0,
+        "note": "11m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Venkat Iyer",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-11-03",
+      "discharge_date": "2026-11-07",
+      "diagnosis": "Kidney stones (N20.0)",
+      "total_billed": 123300.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_7285.jpg",
+      "admission_date": "scan_04.pdf",
+      "discharge_date": "scan_04.pdf",
+      "diagnosis": "IMG_9373.jpg",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 11138.1
+  },
+  "CLM046": {
+    "claim_id": "CLM046",
+    "policy_number": "STH2400481",
+    "decision": "partial",
+    "payable_amount": 24000,
+    "total_billed": 106700.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "6.1"
+    ],
+    "reason": "Cataract sub-limit INR 30,000 (clause 4.3); Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 30,000)",
+        "before_amount": 106700.0,
+        "deduction": 76700.0,
+        "after_amount": 30000.0,
+        "note": ""
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 30000.0,
+        "deduction": 6000.0,
+        "after_amount": 24000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Arvind Saxena",
+      "hospital_name": "Lotus Eye Centre",
+      "admission_date": "2026-10-03",
+      "discharge_date": "2026-10-04",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 106700.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_2547.jpg",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_05.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 21857.4
+  },
+  "CLM047": {
+    "claim_id": "CLM047",
+    "policy_number": "STH2403293",
+    "decision": "query",
+    "payable_amount": 74050,
+    "total_billed": 74050.0,
+    "policy_clauses": [
+      "7.4"
+    ],
+    "reason": "Patient name differs across claim documents (clause 7.4); Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [
+      "name_age_mismatch"
+    ],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Prakash Agarwal",
+      "hospital_name": "Shree Sai Nursing Home",
+      "admission_date": "2026-11-07",
+      "discharge_date": "2026-11-11",
+      "diagnosis": "Pneumonia (J18.9)",
+      "total_billed": 74050.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_05.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 10554.1
+  },
+  "CLM048": {
+    "claim_id": "CLM048",
+    "policy_number": "STH2402257",
+    "decision": "approve",
+    "payable_amount": 45300,
+    "total_billed": 46350.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 46350.0,
+        "deduction": 1050.0,
+        "after_amount": 45300.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Lalitha Agarwal",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-10-03",
+      "discharge_date": "2026-10-07",
+      "diagnosis": "Pneumonia (J18.9)",
+      "total_billed": 46350.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_6830.jpg",
+      "hospital_name": "IMG_6830.jpg",
+      "policy_number": "IMG_6865.jpg",
+      "admission_date": "scan_03.pdf",
+      "discharge_date": "scan_03.pdf",
+      "diagnosis": "scan_04.pdf",
+      "total_billed": "scan_03.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 32529.2
+  },
+  "CLM049": {
+    "claim_id": "CLM049",
+    "policy_number": "STH2401036",
+    "decision": "query",
+    "payable_amount": 0.0,
+    "total_billed": 109100.0,
+    "policy_clauses": [
+      "3.2",
+      "7.4"
+    ],
+    "reason": "Patient name differs across claim documents (clause 7.4); Specific 24-month waiting period for cataract not completed (12 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [
+      "name_age_mismatch"
+    ],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 109100.0,
+        "deduction": 109100.0,
+        "after_amount": 0.0,
+        "note": "12m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Ramesh Pillai",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-11-18",
+      "discharge_date": "2026-11-19",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 109100.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_7595.jpg",
+      "admission_date": "scan_04.pdf",
+      "discharge_date": "scan_04.pdf",
+      "diagnosis": "IMG_5347.jpg",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 12755.3
+  },
+  "CLM050": {
+    "claim_id": "CLM050",
+    "policy_number": "STH2402664",
+    "decision": "partial",
+    "payable_amount": 36400,
+    "total_billed": 46600.0,
+    "policy_clauses": [
+      "5.1",
+      "6.1"
+    ],
+    "reason": "Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 46600.0,
+        "deduction": 1100.0,
+        "after_amount": 45500.0,
+        "note": ""
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 45500.0,
+        "deduction": 9100.0,
+        "after_amount": 36400.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Arvind Kulkarni",
+      "hospital_name": "Medipoint Hospital",
+      "admission_date": "2026-11-02",
+      "discharge_date": "2026-11-07",
+      "diagnosis": "Typhoid fever (A01.0)",
+      "total_billed": 46600.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_1118.jpg",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_03.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 11891.7
+  },
+  "CLM051": {
+    "claim_id": "CLM051",
+    "policy_number": "STH2400259",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 103600.0,
+    "policy_clauses": [
+      "3.2"
+    ],
+    "reason": "Specific 24-month waiting period for cataract not completed (6 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 103600.0,
+        "deduction": 103600.0,
+        "after_amount": 0.0,
+        "note": "6m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Venkat Das",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-11-13",
+      "discharge_date": "2026-11-14",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 103600.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_7388.jpg",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 9784.6
+  },
+  "CLM052": {
+    "claim_id": "CLM052",
+    "policy_number": "STH2401295",
+    "decision": "approve",
+    "payable_amount": 66700,
+    "total_billed": 66700.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Prakash Menon",
+      "hospital_name": "Medipoint Hospital",
+      "admission_date": "2026-11-16",
+      "discharge_date": "2026-11-21",
+      "diagnosis": "Pneumonia (J18.9)",
+      "total_billed": 66700.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_04.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 25929.5
+  },
+  "CLM053": {
+    "claim_id": "CLM053",
+    "policy_number": "STH2400407",
+    "decision": "partial",
+    "payable_amount": 78705,
+    "total_billed": 87450.0,
+    "policy_clauses": [
+      "6.1"
+    ],
+    "reason": "Co-pay 10% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "6.1",
+        "label": "Co-payment (10%)",
+        "before_amount": 87450.0,
+        "deduction": 8745.0,
+        "after_amount": 78705.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Sunita Pillai",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-04",
+      "discharge_date": "2026-10-06",
+      "diagnosis": "Kidney stones (N20.0)",
+      "total_billed": 87450.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_1419.jpg",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_02.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 10101.8
+  },
+  "CLM054": {
+    "claim_id": "CLM054",
+    "policy_number": "STH2400777",
+    "decision": "approve",
+    "payable_amount": 72900,
+    "total_billed": 72900.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Anita Menon",
+      "hospital_name": "Medipoint Hospital",
+      "admission_date": "2026-11-07",
+      "discharge_date": "2026-11-11",
+      "diagnosis": "Not provided",
+      "total_billed": 72900.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_02.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 12637.8
+  },
+  "CLM055": {
+    "claim_id": "CLM055",
+    "policy_number": "STH2400703",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 108900.0,
+    "policy_clauses": [
+      "3.1"
+    ],
+    "reason": "Initial 30-day waiting period not completed (16 days) (clause 3.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.1",
+        "label": "Initial Waiting Period",
+        "before_amount": 108900.0,
+        "deduction": 108900.0,
+        "after_amount": 0.0,
+        "note": "16d < 30d"
+      }
+    ],
+    "fields": {
+      "patient_name": "Venkat Menon",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-10-04",
+      "discharge_date": "2026-10-10",
+      "diagnosis": "Not provided",
+      "total_billed": 108900.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_2939.jpg",
+      "hospital_name": "IMG_2939.jpg",
+      "policy_number": "scan_03.pdf",
+      "admission_date": "IMG_6068.jpg",
+      "discharge_date": "IMG_6068.jpg",
+      "diagnosis": "IMG_2939.jpg",
+      "total_billed": "scan_03.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 10434.3
+  },
+  "CLM056": {
+    "claim_id": "CLM056",
+    "policy_number": "STH2402627",
+    "decision": "approve",
+    "payable_amount": 143800,
+    "total_billed": 143800.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Naveen Menon",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-11-07",
+      "discharge_date": "2026-11-11",
+      "diagnosis": "Fracture of radius (S52.5)",
+      "total_billed": 143800.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_2867.jpg",
+      "admission_date": "scan_03.pdf",
+      "discharge_date": "scan_03.pdf",
+      "diagnosis": "scan_04.pdf",
+      "total_billed": "scan_03.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 84222.8
+  },
+  "CLM057": {
+    "claim_id": "CLM057",
+    "policy_number": "STH2401480",
+    "decision": "approve",
+    "payable_amount": 96900,
+    "total_billed": 96900.0,
+    "policy_clauses": [],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Kavita Agarwal",
+      "hospital_name": "City Care Hospital",
+      "admission_date": "2026-10-21",
+      "discharge_date": "2026-10-27",
+      "diagnosis": "Acute appendicitis (K35.8)",
+      "total_billed": 96900.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_7003.jpg",
+      "hospital_name": "IMG_7003.jpg",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "IMG_6799.jpg",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 13147.1
+  },
+  "CLM058": {
+    "claim_id": "CLM058",
+    "policy_number": "STH2402886",
+    "decision": "approve",
+    "payable_amount": 131400,
+    "total_billed": 131400.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [],
+    "fields": {
+      "patient_name": "Usha Joshi",
+      "hospital_name": "City Care Hospital",
+      "admission_date": "2026-10-06",
+      "discharge_date": "2026-10-09",
+      "diagnosis": "Fracture of radius (S52.5)",
+      "total_billed": 131400.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 8805.6
+  },
+  "CLM059": {
+    "claim_id": "CLM059",
+    "policy_number": "STH2402812",
+    "decision": "reject",
+    "payable_amount": 0.0,
+    "total_billed": 81250.0,
+    "policy_clauses": [
+      "3.2"
+    ],
+    "reason": "Specific 24-month waiting period for cataract not completed (9 months) (clause 3.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "3.2",
+        "label": "Specific Waiting Period",
+        "before_amount": 81250.0,
+        "deduction": 81250.0,
+        "after_amount": 0.0,
+        "note": "9m < 24m"
+      }
+    ],
+    "fields": {
+      "patient_name": "Arvind Rao",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-11-19",
+      "discharge_date": "2026-11-20",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 81250.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "IMG_1061.jpg",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 48683.3
+  },
+  "CLM060": {
+    "claim_id": "CLM060",
+    "policy_number": "STH2400444",
+    "decision": "partial",
+    "payable_amount": 24000,
+    "total_billed": 122200.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "6.1"
+    ],
+    "reason": "Cataract sub-limit INR 30,000 (clause 4.3); Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 30,000)",
+        "before_amount": 122200.0,
+        "deduction": 92200.0,
+        "after_amount": 30000.0,
+        "note": ""
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 30000.0,
+        "deduction": 6000.0,
+        "after_amount": 24000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Naveen Joshi",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-12",
+      "discharge_date": "2026-10-13",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 122200.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_04.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_02.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 21444.7
   }
 }
