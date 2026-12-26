@@ -440,7 +440,7 @@
         <tr class="${c.claim_id === activeClaimId ? "selected" : ""}" onclick="selectClaim('${c.claim_id}')">
           <td><strong>${c.claim_id}</strong></td>
           <td style="color:var(--muted);">${c.policy_number}</td>
-          <td>${c.downloaded}/${c.file_count}</td>
+          <td title="${c.storage_mode === 'remote' ? 'All files served from Mumbai object storage' : (c.storage_mode === 'local' ? 'Loaded from local disk' : 'No files mounted')}">${c.files_available ? c.file_count : c.downloaded}/${c.file_count}</td>
           <td><span class="badge ${c.decision}">${c.decision}</span></td>
           <td style="text-align:right;font-variant-numeric:tabular-nums;">${c.payable_amount != null ? "INR " + Number(c.payable_amount).toLocaleString() : "-"}</td>
         </tr>`).join("");
