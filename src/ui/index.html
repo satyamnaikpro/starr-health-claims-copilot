@@ -108,7 +108,7 @@
     .doc-tag { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,.06); flex-shrink: 0; }
     .doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .thumb-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .thumb-btn { padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #070c17; width: 78px; height: 78px; display: block; }
+    .thumb-btn { padding: 0; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: #070c17; width: 58px; height: 58px; display: block; }
     .thumb-btn:hover { border-color: var(--accent); filter: none; }
     .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -529,79 +529,123 @@
         ["diagnosis", "Diagnosis"],
         ["total_billed", "Total Billed"],
       ];
-      const fieldRows = fieldLabels.filter(([k]) => fieldMap[k] != null && fieldMap[k] !== "").map(([k, lbl]) => {
+      const fieldTiles = fieldLabels.filter(([k]) => fieldMap[k] != null && fieldMap[k] !== "").map(([k, lbl]) => {
         const val = k === "total_billed" ? "INR " + Number(fieldMap[k]).toLocaleString() : fieldMap[k];
         const srcFile = fieldSources[k];
-        let srcCell = `<span style="color:var(--muted);font-size:11px;">-</span>`;
+        let srcPill = "";
         if (srcFile) {
           const isImg = /\.(jpe?g|png|webp)$/i.test(srcFile);
           const srcUrl = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(srcFile)}`;
-          srcCell = canLoadFiles
-            ? `<button type="button" class="chip" style="margin:0;cursor:pointer;color:var(--accent);" onclick="openDocModal('${c.claim_id}','${srcFile}','${srcUrl}',${isImg})">${srcFile}</button>`
-            : `<span class="chip" style="margin:0;">${srcFile}</span>`;
+          srcPill = canLoadFiles
+            ? `<button type="button" class="chip" style="margin:0;padding:1px 6px;font-size:10px;cursor:pointer;color:var(--accent);flex-shrink:0;" onclick="openDocModal('${c.claim_id}','${srcFile}','${srcUrl}',${isImg})" title="Preview ${srcFile}">${srcFile}</button>`
+            : `<span class="chip" style="margin:0;padding:1px 6px;font-size:10px;flex-shrink:0;">${srcFile}</span>`;
         }
-        return `<tr><td style="color:var(--muted);">${lbl}</td><td style="font-weight:600;">${val}</td><td style="text-align:right;">${srcCell}</td></tr>`;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);min-width:0;">
+          <div style="min-width:0;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">${lbl}</div>
+            <div style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${val}</div>
+          </div>
+          ${srcPill}
+        </div>`;
       }).join("");
-      const fieldsBlock = fieldRows
-        ? `<div style="margin-bottom:14px;"><div class="section-title">Extracted Fields &amp; Source Pages</div>
-            <table style="font-size:11.8px;"><thead><tr><th>Field</th><th>Value</th><th style="text-align:right;">Source Page</th></tr></thead><tbody>${fieldRows}</tbody></table></div>`
+      const fieldsBlock = fieldTiles
+        ? `<div style="margin-bottom:10px;">
+            <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Extracted Fields &amp; Source Pages</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">${fieldTiles}</div>
+          </div>`
         : "";
 
+      const totalBilledVal = fieldMap.total_billed != null ? Number(fieldMap.total_billed) : null;
+      const deductedTotal = (totalBilledVal != null && c.payable_amount != null) ? Math.max(0, totalBilledVal - Number(c.payable_amount)) : null;
+
       document.getElementById("detailPane").innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;font-size:18px;">${c.claim_id}</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+            <h3 style="margin:0;font-size:18px;">${c.claim_id}</h3>
+            <span style="font-size:12px;color:var(--muted);">${c.policy_number}</span>
+            ${c.processing_ms != null ? `<span style="font-size:11px;color:var(--accent);">TAT ${(c.processing_ms / 1000).toFixed(2)}s</span>` : ""}
+          </div>
           <div style="display:flex;align-items:center;gap:4px;">
-            <span class="chip">Rules ${c.rules_version || "v1"}</span>
-            <span class="chip">${c.claim_type || "inpatient"}</span>
+            <span class="chip" style="margin:0;">Rules ${c.rules_version || "v1"}</span>
+            <span class="chip" style="margin:0;">${c.claim_type || "inpatient"}</span>
             <span class="badge ${c.decision}">${c.decision}</span>
           </div>
         </div>
-        <p style="font-size:12.5px;color:var(--muted);margin:6px 0 12px;">
-          Policy: <strong style="color:var(--text);">${c.policy_number}</strong> ·
-          Payable: <strong style="color:var(--text);">${c.payable_amount != null ? "INR " + Number(c.payable_amount).toLocaleString() : "Pending"}</strong> ·
-          Hospital: <strong style="color:${netColor}">${netLabel}</strong>
-          ${c.processing_ms != null ? ` · TAT: <strong style="color:var(--accent);">${(c.processing_ms / 1000).toFixed(2)}s</strong>` : ""}
-        </p>
-        ${flagChips ? `<div style="margin-bottom:10px;"><div class="section-title">Fraud / Quality Flags (Cl. 7.4)</div>${flagChips}</div>` : ""}
-        <div style="font-size:13px;margin-bottom:10px;line-height:1.45;"><strong>Reason:</strong> ${c.reason || "-"}</div>
-        <div style="margin-bottom:12px;"><div class="section-title">Cited Clauses</div>${clauses}</div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;">
+          <div style="padding:7px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);">
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Billed</div>
+            <div style="font-size:13.5px;font-weight:700;">${totalBilledVal != null ? "INR " + totalBilledVal.toLocaleString() : "-"}</div>
+          </div>
+          <div style="padding:7px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);">
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Deducted</div>
+            <div style="font-size:13.5px;font-weight:700;color:#f87171;">${deductedTotal != null ? "-INR " + deductedTotal.toLocaleString() : "-"}</div>
+          </div>
+          <div style="padding:7px 9px;border-radius:8px;background:var(--accent-dim);border:1px solid rgba(56,189,248,.3);">
+            <div style="font-size:10px;color:var(--accent);text-transform:uppercase;">Payable</div>
+            <div style="font-size:13.5px;font-weight:800;">${c.payable_amount != null ? "INR " + Number(c.payable_amount).toLocaleString() : "Pending"}</div>
+          </div>
+          <div style="padding:7px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);">
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Hospital</div>
+            <div style="font-size:13px;font-weight:700;color:${netColor};">${netLabel}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;font-size:12.5px;">
+          <div style="min-width:0;"><strong>Reason:</strong> ${c.reason || "-"}</div>
+          <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">${clauses}${flagChips}</div>
+        </div>
+
         ${fieldsBlock}
         ${traceBlock}
-        <div style="margin-bottom:14px;">
-          <div class="section-title">Claim Documents (${c.file_count})${canLoadFiles ? " · click to preview" : ""}</div>
-          <div class="doc-grid">${files}</div>
-          ${imgThumbs ? `<div class="thumb-strip">${imgThumbs}</div>` : ""}
+
+        <div style="margin-bottom:10px;">
+          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Claim Documents (${c.file_count})${canLoadFiles ? " · click to preview" : ""}</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
+            <div class="doc-grid" style="flex:1;min-width:220px;margin-top:0;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;">${files}</div>
+            ${imgThumbs ? `<div class="thumb-strip" style="margin-top:0;gap:6px;">${imgThumbs}</div>` : ""}
+          </div>
           ${storageBanner}
         </div>
-        <div style="display:flex;gap:8px;align-items:end;margin-bottom:12px;">
-          <div style="flex:1;">
-            <label style="margin-top:0;">Hospital Network Status (M7 v2 Non-Network Co-Pay)</label>
-            <select id="netSelect">
-              <option value="true" ${c.network === true ? "selected" : ""}>Network Hospital (true — 0% surcharge)</option>
-              <option value="false" ${c.network === false ? "selected" : ""}>Non-Network Hospital (false — +15% co-pay, 30% cap)</option>
-            </select>
-          </div>
-          <button class="secondary" onclick="updateNetwork('${c.claim_id}')">Set Network &amp; Re-run</button>
+
+        <div style="display:flex;gap:6px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;">
+          <span style="font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600;">Network (M7):</span>
+          <select id="netSelect" style="padding:6px 8px;font-size:12px;">
+            <option value="true" ${c.network === true ? "selected" : ""}>Network (0% surcharge)</option>
+            <option value="false" ${c.network === false ? "selected" : ""}>Non-Network (+15%, 30% cap)</option>
+          </select>
+          <button class="secondary" style="padding:6px 10px;font-size:12px;white-space:nowrap;" onclick="updateNetwork('${c.claim_id}')">Re-run</button>
         </div>
-        <hr class="divider" />
-        <div class="section-title" style="font-size:13px;">Officer Override (Immutable Audit Log)</div>
-        <label>Decision</label>
-        <select id="ovDec">
-          <option value="approve">approve</option>
-          <option value="partial">partial</option>
-          <option value="query">query</option>
-          <option value="reject">reject</option>
-        </select>
-        <label>Payable Amount (INR)</label>
-        <input id="ovPay" type="number" value="${c.payable_amount != null ? c.payable_amount : 0}" />
-        <label>Policy Clauses (comma-separated)</label>
-        <input id="ovClauses" placeholder="e.g. 4.1, 4.2, 5.1" value="${(c.policy_clauses || []).join(", ")}" />
-        <label>Officer Note</label>
-        <textarea id="ovNote" rows="2" placeholder="Justification for override..."></textarea>
-        <div style="margin-top:10px;"><button onclick="submitOverride('${c.claim_id}')">Save Override</button></div>
-        <div id="ovMsg" style="font-size:12px;margin-top:6px;color:var(--approve);"></div>
-        <hr class="divider" />
-        <div class="section-title" style="font-size:13px;">Audit Timeline</div>
+
+        <div style="padding:10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;">
+          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px;">Officer Override (Immutable Audit Log)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px;">
+            <div>
+              <label style="margin:0 0 2px;font-size:10.5px;">Decision</label>
+              <select id="ovDec" style="padding:6px 8px;font-size:12px;">
+                <option value="approve" ${c.decision === "approve" ? "selected" : ""}>approve</option>
+                <option value="partial" ${c.decision === "partial" ? "selected" : ""}>partial</option>
+                <option value="query" ${c.decision === "query" ? "selected" : ""}>query</option>
+                <option value="reject" ${c.decision === "reject" ? "selected" : ""}>reject</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin:0 0 2px;font-size:10.5px;">Payable (INR)</label>
+              <input id="ovPay" type="number" style="padding:6px 8px;font-size:12px;" value="${c.payable_amount != null ? c.payable_amount : 0}" />
+            </div>
+            <div>
+              <label style="margin:0 0 2px;font-size:10.5px;">Clauses</label>
+              <input id="ovClauses" style="padding:6px 8px;font-size:12px;" placeholder="4.1, 5.1" value="${(c.policy_clauses || []).join(", ")}" />
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="ovNote" style="padding:6px 9px;font-size:12px;" placeholder="Justification note for override..." />
+            <button style="padding:7px 12px;font-size:12px;white-space:nowrap;" onclick="submitOverride('${c.claim_id}')">Save Override</button>
+          </div>
+          <div id="ovMsg" style="font-size:11.5px;margin-top:4px;color:var(--approve);"></div>
+        </div>
+
+        <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Audit Timeline</div>
         ${events}
       `;
     }
