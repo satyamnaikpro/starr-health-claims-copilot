@@ -36,8 +36,12 @@ This document is the permanent operating manual for the **Starr Health Claims Co
    - Load all configuration from environment variables.
    - Update `.env.example` immediately whenever a new environment variable is introduced.
 5. **Data Residency & Modularity**:
-   - Design storage, logging, and inference configuration to support India-compliant data residency (e.g., `ap-south-1` / Mumbai region, no PII leakage to unapproved logs).
+   - Design storage, logging, and inference configuration to support India-compliant data residency (`bom1` / `ap-south-1` Mumbai, no PII leakage to unapproved logs).
    - Keep SOAP adapter, OCR/Vision ingestion, deterministic rules, fraud signals, and LLM reasoning decoupled behind clean interfaces.
+6. **Canonical Data Layout**:
+   - Local raw claims & caches live under **`data/`** (git-ignored & `.vercelignore`d): `data/claims/CLMxxx/`, `data/policies/`, `data/claims_index.json`, `data/gold_set_20.json`, `data/ocr_cache/`, `data/soap_cache.json`, `data/audit_log.jsonl`.
+   - Committed root copies (`claims_index.json`, `gold_set_20.json`, `policies/`) exist solely for serverless deploys (Vercel `bom1`) and reproducible offline tests — never commit raw claim scans or `.env`.
+   - Use `src/config.py` (`resolve_data_path`) rather than hardcoding paths.
 
 ---
 

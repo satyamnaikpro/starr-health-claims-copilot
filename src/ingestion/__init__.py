@@ -4,7 +4,6 @@ from src.ingestion.dedup import deduplicate_pages, jaccard_similarity, normalize
 from src.ingestion.extractor import (
     LocalTextOCRProvider,
     OCRProvider,
-    VisionOCRProviderStub,
     categorize_line_item,
     classify_document_type,
     extract_claim_entities,
@@ -23,7 +22,6 @@ __all__ = [
     "LocalTextOCRProvider",
     "OCRProvider",
     "PageDocument",
-    "VisionOCRProviderStub",
     "categorize_line_item",
     "classify_document_type",
     "deduplicate_pages",

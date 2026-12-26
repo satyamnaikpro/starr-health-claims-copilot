@@ -20,16 +20,21 @@ flowchart LR
 
 ---
 
-## 2. Implemented Module Map (Phases 0–2)
+## 2. Implemented Module & Data Map
 
-- `src/config.py`: Env-driven `AppConfig` & `SOAPConfig` with zero-dependency `.env` loader.
-- `src/adapters/soap/`: `SOAPClient` (single-flight session refresh, retry/backoff + jitter, circuit breaker, memory/disk TTL cache), `MemberProfile`, and typed SOAP exceptions.
+- **Data Layout**:
+  - `data/` *(local, git-ignored & `.vercelignore`d)*: `claims/CLM001..CLM060/` (286 PDFs/JPGs), `policies/`, `claims_index.json`, `gold_set_20.json`, `ocr_cache/` (SHA-256 cached OCR text), `soap_cache.json`, `audit_log.jsonl`.
+  - Root `claims_index.json`, `gold_set_20.json`, `policies/`: committed metadata copies used by Vercel serverless (`bom1`) and CI/sandbox tests.
+- `api/index.py` & `vercel.json`: Vercel Python 3.12 entrypoint (`bom1` Mumbai) with `__path` rewrite restoration and `SYNC_EVAL_HOOK=true` + `/tmp` persistence.
+- `src/config.py`: Env-driven `AppConfig` & `SOAPConfig` with zero-dependency `.env` loader and `resolve_data_path()` fallback.
+- `src/adapters/soap/`: Core v1 `SOAPClient` (`POST /core`, `SOAPAction`, `Login`, `GetPolicy`, idempotent `SubmitClaimDecision`, `GetClaimStatus`, single-flight session refresh, retry/backoff, circuit breaker, TTL cache), `MemberProfile`, and typed SOAP exceptions.
 - `src/adapters/claims_loader.py` & `data_sync.py`: `claims_index.json` / `gold_set_20.json` loaders and resumable Drive sync helper.
 - `src/ingestion/`:
   - `models.py`: `PageDocument`, `BillLineItem`, `ExtractedClaimData`, `IngestionJob`.
   - `dedup.py`: 3-tier deduplication (`exact_bytes` SHA-256 → `normalized_text` SHA-256 → `near_duplicate_text` token Jaccard similarity).
   - `preprocessor.py`: PDF splitting (`pypdf` optional hook) and image preprocessing (`Pillow` EXIF/contrast optional hook) with graceful stdlib fallback.
-  - `extractor.py`: Document-type classifier, bill line-item categorizer (aligned with Clauses 4.1/4.2/5.1), regex entity parser, and pluggable `OCRProvider` protocol.
+  - `gemini_ocr.py`: Live `GeminiVisionOCRProvider` with multi-model fallback (`gemini-3.1-flash-lite` → `3-flash-preview` → `3.5-flash`) & SHA-256 disk cache.
+  - `extractor.py`: Document-type classifier, bill line-item categorizer (aligned with Clauses 4.1/4.2/5.1), regex entity parser, and `LocalTextOCRProvider`.
   - `queue.py`: Bounded thread-pool `IngestionQueue` with per-job progress, error capture, and completion timestamps.
 
 - `src/rules/`:

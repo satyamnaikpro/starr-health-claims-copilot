@@ -7,7 +7,6 @@ can be plugged in via environment variables without changing pipeline code.
 
 from __future__ import annotations
 
-import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -71,23 +70,6 @@ class LocalTextOCRProvider:
         if file_path.suffix.lower() in {".txt", ".md", ".json"}:
             return file_path.read_text(encoding="utf-8", errors="replace")
         return ""
-
-
-class VisionOCRProviderStub:
-    """Placeholder wrapper for real Vision/OCR APIs configured via OCR_PROVIDER/OCR_API_KEY."""
-
-    def __init__(self, provider: str | None = None, api_key: str | None = None) -> None:
-        self.provider = provider or os.getenv("OCR_PROVIDER", "vision")
-        self.api_key = api_key or os.getenv("OCR_API_KEY") or os.getenv("LLM_API_KEY") or ""
-
-    def extract_text(self, file_path: Path, page_number: int = 1) -> str:
-        if not self.api_key:
-            raise RuntimeError(
-                f"OCR provider '{self.provider}' requires OCR_API_KEY or LLM_API_KEY in environment."
-            )
-        raise NotImplementedError(
-            f"Live API call for OCR provider '{self.provider}' is wired as a Phase 2+ integration hook."
-        )
 
 
 def classify_document_type(text: str) -> str:
