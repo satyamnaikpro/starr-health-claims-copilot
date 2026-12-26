@@ -201,6 +201,7 @@ class WorkbenchApp:
         soap_client: SOAPClient | None = None,
         enable_eval_hook: bool | None = None,
         eval_uploads_dir: Path | None = None,
+        sync_eval_hook: bool | None = None,
     ) -> None:
         load_dotenv()
         self.audit_log = ImmutableAuditLog(
@@ -213,10 +214,15 @@ class WorkbenchApp:
             self.enable_eval_hook = os.getenv("ENABLE_EVAL_HOOK", "false").strip().lower() in {"1", "true", "yes"}
         else:
             self.enable_eval_hook = enable_eval_hook
+        if sync_eval_hook is None:
+            self.sync_eval_hook = os.getenv("SYNC_EVAL_HOOK", "false").strip().lower() in {"1", "true", "yes"}
+        else:
+            self.sync_eval_hook = sync_eval_hook
         app_cfg = AppConfig.from_env()
         self.claims_dir = app_cfg.claims_dir
         self.claims_file_base_url = os.getenv("CLAIMS_FILE_BASE_URL", "").strip().rstrip("/")
         self.eval_uploads_dir = eval_uploads_dir or (REPO_ROOT / "data" / "eval_uploads")
+        self.eval_jobs_dir = self.audit_log.path.parent / "eval_jobs"
         self.claims_index = load_claims_index(app_cfg.claims_index_path)
         self.soap_client = soap_client or SOAPClient(SOAPConfig.from_env())
         self.pipeline = ClaimsCopilotPipeline(soap_client=self.soap_client, audit_log=self.audit_log)
@@ -228,22 +234,51 @@ class WorkbenchApp:
         self._eval_jobs: dict[str, dict[str, Any]] = {}
         self._eval_claims: dict[str, tuple[ExtractedClaimData, MemberProfile | None, dict[str, Any]]] = {}
 
+    def _persist_eval_job(self, claim_id: str, job: dict[str, Any]) -> None:
+        try:
+            self.eval_jobs_dir.mkdir(parents=True, exist_ok=True)
+            (self.eval_jobs_dir / f"{Path(claim_id).name}.json").write_text(
+                json.dumps(job), encoding="utf-8"
+            )
+        except OSError:
+            return
+
+    def _load_eval_job(self, claim_id: str) -> dict[str, Any] | None:
+        path = self.eval_jobs_dir / f"{Path(claim_id).name}.json"
+        if not path.exists():
+            return None
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
     def shutdown(self) -> None:
         self._eval_executor.shutdown(wait=False)
         self._ingestion_queue.shutdown(wait=False)
 
     def enqueue_eval_claim(self, body: dict[str, Any], actor: str = "eval:api") -> str:
-        """Queue an eval claim asynchronously and return its status_url."""
+        """Queue an eval claim and return its status_url.
+
+        On persistent servers, executes asynchronously on ThreadPoolExecutor.
+        On serverless runtimes (where CPU freezes after response), `sync_eval_hook=True`
+        completes the job before returning `status_url` so subsequent GET returns `ready`.
+        """
         claim_id = str(body.get("claim_id") or f"EVAL-{uuid.uuid4().hex[:8].upper()}")
         body = {**body, "claim_id": claim_id}
+        queued_job = {
+            "claim_id": claim_id,
+            "status": "queued",
+            "result": None,
+            "error": None,
+        }
         with self._eval_lock:
-            self._eval_jobs[claim_id] = {
-                "claim_id": claim_id,
-                "status": "queued",
-                "result": None,
-                "error": None,
-            }
-        self._eval_executor.submit(self._run_eval_job, claim_id, body, actor)
+            self._eval_jobs[claim_id] = queued_job
+        self._persist_eval_job(claim_id, queued_job)
+
+        if self.sync_eval_hook:
+            self._run_eval_job(claim_id, body, actor)
+        else:
+            self._eval_executor.submit(self._run_eval_job, claim_id, body, actor)
         return f"/api/eval/claims/{claim_id}"
 
     def _run_eval_job(self, claim_id: str, body: dict[str, Any], actor: str) -> None:
@@ -276,30 +311,36 @@ class WorkbenchApp:
 
             with self._eval_lock:
                 self._eval_claims[claim_id] = (claim, member, res_dict)
-                self._eval_jobs[claim_id] = {
+                ready_job = {
                     "claim_id": claim_id,
                     "status": "ready",
                     "result": hook_result,
                     "error": None,
                 }
+                self._eval_jobs[claim_id] = ready_job
+            self._persist_eval_job(claim_id, ready_job)
         except Exception as exc:  # noqa: BLE001
             with self._eval_lock:
-                self._eval_jobs[claim_id] = {
+                failed_job = {
                     "claim_id": claim_id,
                     "status": "failed",
                     "result": None,
                     "error": str(exc),
                 }
+                self._eval_jobs[claim_id] = failed_job
+            self._persist_eval_job(claim_id, failed_job)
 
     def get_eval_status(self, claim_id: str) -> dict[str, Any] | None:
         with self._eval_lock:
             job = self._eval_jobs.get(claim_id)
+        if job is None:
+            job = self._load_eval_job(claim_id)
             if job is None:
                 return None
-            out: dict[str, Any] = {"status": job["status"], "result": job["result"]}
-            if job.get("error"):
-                out["error"] = job["error"]
-            return out
+        out: dict[str, Any] = {"status": job["status"], "result": job["result"]}
+        if job.get("error"):
+            out["error"] = job["error"]
+        return out
 
     def list_eval_claims(self) -> list[dict[str, Any]]:
         with self._eval_lock:
@@ -403,6 +444,11 @@ class WorkbenchApp:
                     "rules_version": rules_version,
                     "claim_type": claim_type,
                     "network": network,
+                    "calculation_trace": (
+                        self._eval_claims[entry.claim_id][2].get("calculation_trace", [])
+                        if entry.claim_id in self._eval_claims
+                        else []
+                    ),
                     "last_audit_id": ev.get("audit_id") if ev else None,
                 }
             )
@@ -426,6 +472,9 @@ class WorkbenchApp:
                     "rules_version": res.get("rules_version", "v1"),
                     "claim_type": res.get("claim_type", "inpatient"),
                     "network": res.get("network"),
+                    "files_available": len(claim.pages) > 0 or bool(self.claims_file_base_url),
+                    "storage_mode": "local" if claim.pages else "serverless_metadata_only",
+                    "calculation_trace": res.get("calculation_trace", []),
                     "last_audit_id": res.get("audit_id"),
                 }
             )

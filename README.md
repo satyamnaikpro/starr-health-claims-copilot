@@ -2,7 +2,8 @@
 
 Automated health insurance claims adjudication copilot for **India AI Open (Round 2, FDE Scale)**.
 
-> **Demo Officer Login (Incognito-Ready)**
+> **Live Deployment & Demo Officer Login (Incognito-Ready)**
+> - **Live URL:** [https://starr-health-claims-copilot-phi.vercel.app](https://starr-health-claims-copilot-phi.vercel.app) *(region: `bom1` Mumbai)*
 > - **Username:** `officer@starrhealth.local`
 > - **Password:** `StarrDemo@2026`
 > *(Dedicated demo credentials only — no personal passwords. Server uses signed `HttpOnly; SameSite=Lax` cookies.)*
@@ -58,13 +59,13 @@ python -m src.batch_run --out data/adjudications_60.json
 | Subsystem | Status | Notes |
 |---|---|---|
 | Phase 0: Operating Manual & Sandbox | Complete | `AGENTS.md`, `TASKS.md`, `sandbox/` |
-| Phase 1: SOAP Core Adapter | Complete (mock verified) | Single-flight session refresh, retry/backoff, circuit breaker, TTL cache, Drive sync helper (live `SOAP_URL` pending) |
-| Phase 2: Async Ingestion & OCR + Dedup | Complete | Async `IngestionQueue`, PDF/image preprocessor, 3-tier dedup, doc/line-item extractor, pluggable `OCRProvider` |
-| Phase 3: Deterministic Rules Engine | Complete | `POLICY_REGISTRY` + `evaluate_claim_rules` covering Clauses 1.3, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1, 5.2, 6.1, 7.1 |
-| Phase 4: Fraud & Inconsistency Detection | Complete | Clause 7.4 detector: cross-claim reused bills, date/total/name/policy mismatches, tampering flags (`query`/`reject`) |
-| Phase 5: LLM Reasoning & Audit Log | Complete | Grounded synthesizer + clause guardrail, SHA-256 hash-chained `ImmutableAuditLog`, `ClaimsCopilotPipeline` E2E orchestrator |
-| Phase 6: Officer Workbench UI & API | Complete (local) | Zero-dependency UI (`src/ui/index.html`) + REST API (`src/api/server.py`) with HttpOnly signed cookie auth |
-| Phase 8: M7 Change Request (`v2` Rules) | Complete | Date-versioned `v1`/`v2` (`2027-01-01`), day-care Cl. 4.1/4.2 bypass, non-network 15% co-pay (30% cap), `POST`/`GET /api/eval/claims`, UI network toggle |
+| Phase 1: SOAP Core Adapter | Complete (live verified) | Core v1 (`POST /core`, `SOAPAction`, `Login`, `GetPolicy`, idempotent `SubmitClaimDecision`, `GetClaimStatus`), single-flight refresh, retry/backoff, circuit breaker, TTL cache |
+| Phase 2: Async Ingestion & OCR + Dedup | Complete (live verified) | Async `IngestionQueue`, PDF/image preprocessor, 3-tier dedup, `GeminiVisionOCRProvider` with multi-model fallback & SHA-256 disk cache |
+| Phase 3: Deterministic Rules Engine | Complete (live verified) | `POLICY_REGISTRY` + `evaluate_claim_rules` covering Clauses 1.3, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1, 5.2, 6.1, 7.1 with exact calendar 24m math |
+| Phase 4: Fraud & Inconsistency Detection | Complete (live verified) | Clause 7.4 detector mapping to canonical `fraud_flags` (`duplicate_bill`, `impossible_dates`, `total_mismatch`, `name_age_mismatch`) |
+| Phase 5: LLM Reasoning & Audit Log | Complete (live verified) | Grounded synthesizer + clause guardrail, SHA-256 hash-chained `ImmutableAuditLog`, `ClaimsCopilotPipeline` E2E orchestrator |
+| Phase 6: Officer Workbench UI & API | Complete (live on Vercel) | Zero-dependency UI + REST API (`bom1` Mumbai), HttpOnly signed cookie auth, calculation breakdown table, clickable docs / `CLAIMS_FILE_BASE_URL` |
+| Phase 8: M7 Change Request (`v2` Rules) | Complete (live verified) | Date-versioned `v1`/`v2` (`2027-01-01`), day-care Cl. 4.1/4.2 bypass, non-network 15% co-pay (30% cap), exact `POST`/`GET /api/eval/claims`, UI network toggle |
 
 ---
 
@@ -88,7 +89,12 @@ Run reproducibly with `python sandbox/run_evals.py --m7`:
 | **Before** (`v1` only) | `1 / 6` (16.7%) | `INR 9,638.83` | Only `M7-01` (pre-2027 control) passed |
 | **After** (date-versioned `v1`/`v2`) | **`6 / 6` (100.0%)** | **`INR 0.00`** | Day-care Cl. 4.1/4.2 bypass + non-network 15% co-pay (30% cap) |
 
-See [CHANGELOG.md](file:///c:/Users/satya/Downloads/Projects/starr-health-claims-copilot/CHANGELOG.md) for full M7 rollout safety details (in-flight queue pinning via `rules_version`).
+### 3. Cost & Latency Estimates (G1)
+- **Vision OCR (`gemini-3.1-flash-lite`)**: ~1–3s/page cold (instant `<5ms` from SHA-256 cache on re-runs); ~₹0.15–₹0.60 per 5-page claim on paid tier (free tier used in dev).
+- **SOAP Core v1 (`GetPolicy`)**: 2–6s uncached (mock/hosted latency); `<1ms` on TTL cache hit.
+- **Deterministic Rules + Fraud + Audit Log**: `<5ms` per claim (zero LLM cost).
+
+See [CHANGELOG.md](./CHANGELOG.md) for full M7 rollout safety details (in-flight queue pinning via `rules_version`). See [ARCHITECTURE.md](./ARCHITECTURE.md) for the M1 5-officer pilot rollout plan, risk register, and India data residency design.
 
 ---
 

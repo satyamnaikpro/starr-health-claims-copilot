@@ -222,6 +222,19 @@
       const netLabel = c.network === true ? "Network" : (c.network === false ? "Non-Network" : "Unknown");
       const netColor = c.network === true ? "#4ade80" : (c.network === false ? "#f87171" : "#fbbf24");
 
+      const traceRows = (c.calculation_trace || []).map(st => `
+        <tr>
+          <td><span class="chip">Cl. ${st.clause}</span></td>
+          <td>${st.label}</td>
+          <td style="text-align:right;">INR ${Number(st.before_amount).toLocaleString()}</td>
+          <td style="text-align:right;color:var(--reject);">-${Number(st.deduction).toLocaleString()}</td>
+          <td style="text-align:right;font-weight:600;">INR ${Number(st.after_amount).toLocaleString()}</td>
+        </tr>`).join("");
+      const traceBlock = traceRows
+        ? `<div style="margin-bottom:14px;"><strong style="font-size:12px;">Deterministic Calculation Breakdown</strong>
+            <table style="margin-top:6px;font-size:11.5px;"><thead><tr><th>Clause</th><th>Step</th><th style="text-align:right;">Before</th><th style="text-align:right;">Deducted</th><th style="text-align:right;">After</th></tr></thead><tbody>${traceRows}</tbody></table></div>`
+        : "";
+
       document.getElementById("detailPane").innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h3 style="margin:0;">${c.claim_id}</h3>
@@ -238,6 +251,7 @@
         </p>
         <div style="font-size:13px;margin-bottom:10px;"><strong>Reason:</strong> ${c.reason || "-"}</div>
         <div style="margin-bottom:10px;"><strong style="font-size:12px;">Cited Clauses:</strong><br/>${clauses}</div>
+        ${traceBlock}
         <div style="margin-bottom:14px;">
           <strong style="font-size:12px;">Claim Documents (${c.file_count})</strong>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px;">${files}</div>

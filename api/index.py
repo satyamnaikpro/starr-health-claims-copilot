@@ -25,6 +25,7 @@ os.environ["CLAIMS_INDEX_PATH"] = str(ROOT / "claims_index.json")
 os.environ["GOLD_SET_PATH"] = str(ROOT / "gold_set_20.json")
 os.environ["POLICIES_DIR"] = str(ROOT / "policies")
 os.environ["CLAIMS_DIR"] = "/tmp/claims"
+os.environ["SYNC_EVAL_HOOK"] = "true"
 os.environ.setdefault("DATA_RESIDENCY_REGION", "ap-south-1")
 
 from src.api.server import WorkbenchApp, make_workbench_handler  # noqa: E402

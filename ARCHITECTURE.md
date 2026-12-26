@@ -62,13 +62,45 @@ flowchart LR
 
 ---
 
-## 3. Key Design Trade-offs
+## 4. Key Design Trade-offs
 
 1. **Deterministic Rules Engine vs. LLM Math**:
-   - All financial calculations (proportionate deduction, non-payable exclusions, cataract sub-limit, co-pay) are executed in deterministic Python/TS code to guarantee 0% arithmetic hallucination and reproducible auditability.
+   - All financial calculations (proportionate deduction, non-payable exclusions, cataract sub-limit, co-pay, and M7 `v2` day-care / non-network rules) are executed in deterministic Python code (`src/rules/engine.py`) to guarantee 0% arithmetic hallucination and reproducible auditability.
 2. **SOAP Resilience (Session Expiry + 2–6s Latency)**:
-   - The SOAP adapter caches member lookups in-memory/DB with TTL, uses single-flight session refresh on token expiry, and applies bounded exponential backoff retries.
-3. **Modular Policy & Prompt Registry**:
-   - Policy parameters (room rent %, fixed caps, sub-limits, co-pay thresholds) are stored as structured configs rather than hardcoded branches, enabling rapid mid-week scope updates.
-4. **India-Compliant Data Residency**:
-   - Designed for deployment in India regions (`ap-south-1`), avoiding external PII logging and keeping audit logs local/regional.
+   - The SOAP adapter (`src/adapters/soap/client.py`) caches member lookups with TTL, uses single-flight session refresh on `SESSION_EXPIRED` or proactively before the 25-call limit, retries `SYSTEM_BUSY` with bounded exponential backoff + jitter, uses a circuit breaker, and supports idempotent `SubmitClaimDecision` via `RequestId`.
+3. **Modular Policy & Date-Versioned Rules Registry**:
+   - Policy parameters (room rent %, fixed caps, sub-limits, co-pay thresholds) live in `POLICY_REGISTRY`. M7 uses `rules_version` (`v1` `< 2027-01-01`, `v2` `>= 2027-01-01`), pinned per claim so in-flight queued claims never break mid-processing.
+4. **Serverless vs. On-Prem Storage**:
+   - Live demo deploys to Vercel `bom1` (Mumbai) with `SYNC_EVAL_HOOK=true` and `/tmp` job persistence so `GET /api/eval/claims/{id}` never stalls on frozen background threads. Full on-prem deployment uses `Dockerfile` / `docker-compose.yml` with persistent volumes and async worker queues.
+
+---
+
+## 5. Discovery, Rollout Plan & India Data Residency (M1)
+
+### Pilot Rollout (5 Claims Officers → 40,000 Claims/Month)
+1. **Week 1 — Shadow Mode (5 officers, 200 claims/week)**: Copilot runs silently alongside officers; zero auto-approvals. Track payable MAE, clause recall, and false-positive fraud rate.
+2. **Week 2–3 — Human-in-the-Loop Copilot (5 officers, 1,000 claims/week)**: Officers review pre-populated fields, deterministic calculation trace, and cited clauses; every override is logged to the hash-chained `ImmutableAuditLog` to refine extraction prompts.
+3. **Week 4+ — Controlled Scale (40,000 claims/month)**: Enable straight-through routing only for low-value, clean `approve` claims with zero fraud flags and 100% extraction confidence; keep `partial`, `query`, and `reject` under officer sign-off.
+
+### Success Metrics
+| Metric | Baseline (Manual) | Pilot Target | Current (`gold_set_20.json`) |
+|---|---|---|---|
+| **Turnaround Time (TAT)** | 4 days | < 1 day (auto-triage < 30s) | ~8–15s/claim (cached OCR: ~1s) |
+| **Decision Accuracy** | — | >= 95% | **100.0% (20/20)** |
+| **Payable Amount MAE** | — | < INR 500 | **INR 0.10** (18/20 exact, 20/20 ±₹1) |
+| **Clause Citation Recall** | — | >= 95% | **100.0%** |
+| **Planted Fraud Recall / FP Rate** | — | >= 95% / < 5% | **2/2 (100%) / 0 FP** |
+
+### Risk Register & Mitigations
+| Risk | Impact | Mitigation |
+|---|---|---|
+| **LLM arithmetic hallucination** | Incorrect payouts / IRDAI audit failure | Zero LLM math; all calculations deterministic in `src/rules/engine.py` |
+| **Legacy SOAP expiry / 2–6s latency / outages** | Stalled queue / duplicate submissions | Single-flight refresh, TTL cache, exponential backoff, circuit breaker, idempotent `RequestId` |
+| **OCR errors / quota 429 on blurry scans** | Wrong line items or failed jobs | Multi-model fallback (`gemini-3.1-flash-lite` → `3-flash-preview` → `3.5-flash`), SHA-256 disk cache, officer field review |
+| **Mid-week policy changes breaking queued claims** | Inconsistent payouts | Date-versioned `rules_version` (`v1` vs `v2`) pinned in outputs & audit log |
+| **PII / data-residency breach** | Regulatory penalty | India-region hosting (`bom1` / `ap-south-1`), zero secrets/PII in Git or logs, append-only hash-chained audit trail |
+
+### India Data Residency Approach
+- All compute configured for **Mumbai, India** (`vercel.json` `regions: ["bom1"]`, `DATA_RESIDENCY_REGION=ap-south-1`, `docker-compose.yml` for Starr's on-prem VPC/DC).
+- Raw claim documents (`data/claims/`) and `.env` are strictly git-ignored; remote object storage hooks (`CLAIMS_FILE_BASE_URL`) expect a private Mumbai S3/CloudFront/Blob bucket with signed URLs.
+- Production database migration path: local SQLite → managed PostgreSQL in `ap-south-1` (Mumbai) with encryption at rest and TLS in transit, aligned with India's DPDP Act.
