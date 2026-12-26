@@ -221,6 +221,21 @@
         <!-- Tab: Queue / Fraud -->
         <div id="tabQueue" class="workbench-grid">
           <div class="card list-card">
+            <div style="padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+                <div class="section-title" style="margin:0;font-size:12.5px;" id="copilotLabel">Ask Copilot (All 60 Claims)</div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  <button type="button" class="secondary" style="padding:3px 7px;font-size:10.5px;" onclick="askTopCopilot('Why this payout and which clauses apply?')">Payout?</button>
+                  <button type="button" class="secondary" style="padding:3px 7px;font-size:10.5px;" onclick="askTopCopilot('Are there any fraud flags?')">Fraud?</button>
+                  <button type="button" class="secondary" style="padding:3px 7px;font-size:10.5px;" onclick="askTopCopilot('Portfolio summary across all 60 claims')">Summary</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="topChatInput" placeholder="Ask about selected claim or all 60 claims..." onkeydown="if(event.key==='Enter')askTopCopilot()" />
+                <button type="button" style="padding:8px 13px;" onclick="askTopCopilot()">Ask</button>
+              </div>
+              <div id="topChatLog" style="margin-top:6px;max-height:110px;overflow-y:auto;"></div>
+            </div>
             <div class="filters">
               <input id="searchBox" placeholder="Search claim ID or policy..." oninput="renderTable()" />
               <select id="statusFilter" onchange="renderTable()" style="max-width:155px;">
@@ -448,6 +463,8 @@
 
     async function selectClaim(id) {
       activeClaimId = id;
+      const lbl = document.getElementById("copilotLabel");
+      if (lbl) lbl.textContent = "Ask Copilot (" + id + " · or all 60 claims)";
       renderTable();
       const r = await api("/api/claims/" + encodeURIComponent(id));
       if (!r.ok) return;
@@ -567,18 +584,6 @@
           <button class="secondary" onclick="updateNetwork('${c.claim_id}')">Set Network &amp; Re-run</button>
         </div>
         <hr class="divider" />
-        <div class="section-title" style="font-size:13px;">Ask Copilot (Grounded on ${c.claim_id})</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-          <button type="button" class="secondary" style="padding:5px 9px;font-size:11px;" onclick="askCopilot('${c.claim_id}','Why this payout and which clauses apply?')">Why this payout?</button>
-          <button type="button" class="secondary" style="padding:5px 9px;font-size:11px;" onclick="askCopilot('${c.claim_id}','Are there any fraud flags?')">Any fraud flags?</button>
-          <button type="button" class="secondary" style="padding:5px 9px;font-size:11px;" onclick="askCopilot('${c.claim_id}','Where did each extracted field come from?')">Source pages?</button>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <input id="chatInput" placeholder="Ask about ${c.claim_id}..." onkeydown="if(event.key==='Enter')askCopilot('${c.claim_id}')" />
-          <button type="button" onclick="askCopilot('${c.claim_id}')">Ask</button>
-        </div>
-        <div id="chatLog" style="margin-top:8px;"></div>
-        <hr class="divider" />
         <div class="section-title" style="font-size:13px;">Officer Override (Immutable Audit Log)</div>
         <label>Decision</label>
         <select id="ovDec">
@@ -601,22 +606,45 @@
       `;
     }
 
-    async function askCopilot(id, preset) {
-      const input = document.getElementById("chatInput");
+    async function askTopCopilot(preset) {
+      const input = document.getElementById("topChatInput");
+      const log = document.getElementById("topChatLog");
       const question = (preset || input.value || "").trim();
       if (!question) return;
       input.value = "";
-      const r = await api("/api/claims/" + encodeURIComponent(id) + "/chat", {
+      const ql = question.toLowerCase();
+      const wantsPortfolio = !activeClaimId || /\b(all|portfolio|summary|total payout|across|60)\b/.test(ql);
+      if (wantsPortfolio) {
+        const counts = { approve: 0, partial: 0, query: 0, reject: 0, pending: 0 };
+        let totalPay = 0;
+        let flagged = [];
+        allClaims.forEach(c => {
+          counts[c.decision] = (counts[c.decision] || 0) + 1;
+          if (c.payable_amount != null) totalPay += Number(c.payable_amount);
+          if ((c.fraud_flags || []).length > 0) flagged.push(c.claim_id);
+        });
+        let ans = `Across ${allClaims.length} claims: Approve ${counts.approve}, Partial ${counts.partial}, Query ${counts.query}, Reject ${counts.reject}. Total payable: INR ${Math.round(totalPay).toLocaleString()}.`;
+        if (ql.includes("fraud") || ql.includes("flag")) {
+          ans = flagged.length
+            ? `${flagged.length} claims flagged under Clause 7.4: ${flagged.join(", ")}.`
+            : "No claims currently have fraud flags.";
+        }
+        log.innerHTML = `<div class="audit-item" style="border-left-color:var(--accent);margin-bottom:4px;padding:6px 9px;">
+          <div style="color:var(--muted);font-size:10.5px;">Q: ${question}</div>
+          <div style="font-size:12px;line-height:1.4;">${ans}</div>
+        </div>` + log.innerHTML;
+        return;
+      }
+      const r = await api("/api/claims/" + encodeURIComponent(activeClaimId) + "/chat", {
         method: "POST",
         body: JSON.stringify({ question }),
       });
-      const log = document.getElementById("chatLog");
       if (r.ok) {
-        const cites = (r.data.citations || []).map(x => `<span class="chip" style="font-size:10px;">${x}</span>`).join("");
-        log.innerHTML = `<div class="audit-item" style="border-left-color:#22c55e;">
-          <div style="color:var(--muted);font-size:11px;margin-bottom:3px;">Q: ${question}</div>
-          <div style="font-size:12.5px;line-height:1.45;">${r.data.answer}</div>
-          ${cites ? `<div style="margin-top:5px;">${cites}</div>` : ""}
+        const cites = (r.data.citations || []).map(x => `<span class="chip" style="font-size:10px;padding:1px 6px;">${x}</span>`).join("");
+        log.innerHTML = `<div class="audit-item" style="border-left-color:#22c55e;margin-bottom:4px;padding:6px 9px;">
+          <div style="color:var(--muted);font-size:10.5px;">${activeClaimId} · Q: ${question}</div>
+          <div style="font-size:12px;line-height:1.4;">${r.data.answer}</div>
+          ${cites ? `<div style="margin-top:4px;">${cites}</div>` : ""}
         </div>` + log.innerHTML;
       }
     }
