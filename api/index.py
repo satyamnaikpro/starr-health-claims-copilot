@@ -1,21 +1,22 @@
 """Vercel Python Serverless Function entrypoint for Starr Health Claims Copilot.
 
-Routes all incoming HTTP requests through the existing zero-dependency
-WorkbenchApp & handler (`src/api/server.py`), keeping identical endpoints,
-HttpOnly signed cookie auth, and M7 `/api/eval/claims` contract.
+Defines a literal top-level `class handler(BaseHTTPRequestHandler)` so Vercel's
+static Python entrypoint detector finds it cleanly, while reusing 100% of our
+existing WorkbenchApp & HTTP handler logic from `src/api/server.py`.
 """
 
 from __future__ import annotations
 
 import os
 import sys
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-# Use writable /tmp for ephemeral audit/cache files on Vercel serverless.
+# Always use writable /tmp on Vercel serverless (repo directory is read-only).
 os.environ.setdefault("AUDIT_LOG_PATH", "/tmp/audit_log.jsonl")
 os.environ.setdefault("OCR_CACHE_DIR", "/tmp/ocr_cache")
 os.environ.setdefault("SOAP_CACHE_PATH", "/tmp/soap_cache.json")
@@ -24,4 +25,35 @@ os.environ.setdefault("DATA_RESIDENCY_REGION", "ap-south-1")
 from src.api.server import WorkbenchApp, make_workbench_handler  # noqa: E402
 
 _app = WorkbenchApp()
-handler = make_workbench_handler(_app)
+_InnerHandler = make_workbench_handler(_app)
+
+
+class handler(BaseHTTPRequestHandler):
+    """Top-level Vercel HTTP handler delegating to WorkbenchHandler."""
+
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+        return _InnerHandler.log_message(self, format, *args)
+
+    def _send_json(self, status: int, data: object, headers: dict[str, str] | None = None) -> None:
+        return _InnerHandler._send_json(self, status, data, headers)
+
+    def _send_html(self, status: int, html: str) -> None:
+        return _InnerHandler._send_html(self, status, html)
+
+    def _read_json(self) -> dict[str, object]:
+        return _InnerHandler._read_json(self)
+
+    def _current_user(self) -> str | None:
+        return _InnerHandler._current_user(self)
+
+    def _require_auth(self) -> str | None:
+        return _InnerHandler._require_auth(self)
+
+    def server_claims_dir(self) -> Path:
+        return _InnerHandler.server_claims_dir(self)
+
+    def do_GET(self) -> None:  # noqa: N802
+        return _InnerHandler.do_GET(self)
+
+    def do_POST(self) -> None:  # noqa: N802
+        return _InnerHandler.do_POST(self)
