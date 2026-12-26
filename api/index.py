@@ -33,8 +33,32 @@ _app = WorkbenchApp()
 _InnerHandler = make_workbench_handler(_app)
 
 
+from urllib.parse import parse_qs, urlencode, urlparse
+
 class handler(BaseHTTPRequestHandler):
     """Top-level Vercel HTTP handler delegating to WorkbenchHandler."""
+
+    def _restore_original_path(self) -> None:
+        """Restore original request path when Vercel rewrites to /api/index.py?__path=/..."""
+        parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/index"):
+            qs = parse_qs(parsed.query, keep_blank_values=True)
+            orig = qs.pop("__path", None)
+            if orig and orig[0]:
+                new_path = orig[0]
+                if not new_path.startswith("/"):
+                    new_path = "/" + new_path
+                # Collapse accidental double leading slashes.
+                while new_path.startswith("//"):
+                    new_path = new_path[1:]
+                remaining_q = urlencode(qs, doseq=True)
+                self.path = f"{new_path}?{remaining_q}" if remaining_q else new_path
+                return
+            for hdr in ("x-vercel-original-url", "x-forwarded-uri", "x-invoke-path"):
+                val = self.headers.get(hdr)
+                if val:
+                    self.path = val
+                    return
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         return _InnerHandler.log_message(self, format, *args)
@@ -58,7 +82,9 @@ class handler(BaseHTTPRequestHandler):
         return _InnerHandler.server_claims_dir(self)
 
     def do_GET(self) -> None:  # noqa: N802
+        self._restore_original_path()
         return _InnerHandler.do_GET(self)
 
     def do_POST(self) -> None:  # noqa: N802
+        self._restore_original_path()
         return _InnerHandler.do_POST(self)
