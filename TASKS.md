@@ -118,6 +118,11 @@ mindmap
 - [x] **Live Demo Persistence**: Generate committed synthetic snapshot (`seed_decisions.json`) from actual verified `CLM001`–`CLM020` runs so Vercel never boots to an empty `PENDING` queue
 - [x] **Bonus (+30 pts)**: Add single-claim grounded Officer Q&A Chat (`POST /api/claims/{claim_id}/chat` + compact UI chat widget, zero LLM math)
 
+### Phase 10: Remaining Optional & Scale Items
+- [ ] **Full 60-Claim Seed (`CLM021`–`CLM060`)**: Process remaining 40 claims via `python -m src.batch_run --ocr gemini` (respecting free-tier RPM/RPD limits) and merge into `seed_decisions.json` so all `60/60` claims show live decisions instead of `20/60`
+- [ ] **Persistent Postgres DB on Vercel**: Wire Supabase Mumbai (`ap-south-1`) Postgres (`DATABASE_URL` + `psycopg`) for `audit_log` and `eval_jobs` so overrides and eval hook results survive serverless cold starts (currently ephemeral `/tmp`)
+- [ ] **Bonus — Handwritten Hindi OCR**: Add explicit Hindi/Devanagari transcription instructions to `GeminiVisionOCRProvider` + a sample Hindi prescription test case in `sandbox/`
+
 ---
 
 ## Latest Eval Scorecard
