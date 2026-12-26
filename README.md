@@ -89,7 +89,17 @@ Run reproducibly with `python sandbox/run_evals.py --m7`:
 | **Before** (`v1` only) | `1 / 6` (16.7%) | `INR 9,638.83` | Only `M7-01` (pre-2027 control) passed |
 | **After** (date-versioned `v1`/`v2`) | **`6 / 6` (100.0%)** | **`INR 0.00`** | Day-care Cl. 4.1/4.2 bypass + non-network 15% co-pay (30% cap) |
 
-### 3. Cost & Latency Estimates (G1)
+### 3. Field-Level Extraction F1 (`python sandbox/run_evals.py --fields`)
+| Field | Precision | Recall | F1 |
+|---|---|---|---|
+| `patient_name` | `100.0%` | `100.0%` | **`100.0%`** |
+| `admission_date` | `100.0%` | `100.0%` | **`100.0%`** |
+| `discharge_date` | `95.0%` | `95.0%` | **`95.0%`** *(1 planted fraud: `CLM016`)* |
+| `diagnosis` | `100.0%` | `100.0%` | **`100.0%`** |
+| `total_billed` | `95.0%` | `95.0%` | **`95.0%`** *(1 planted fraud: `CLM008`)* |
+| **Macro-Avg F1** | — | — | **`98.0%`** |
+
+### 4. Cost & Latency Estimates (G1)
 - **Vision OCR (`gemini-3.1-flash-lite`)**: ~1–3s/page cold (instant `<5ms` from SHA-256 cache on re-runs); ~₹0.15–₹0.60 per 5-page claim on paid tier (free tier used in dev).
 - **SOAP Core v1 (`GetPolicy`)**: 2–6s uncached (mock/hosted latency); `<1ms` on TTL cache hit.
 - **Deterministic Rules + Fraud + Audit Log**: `<5ms` per claim (zero LLM cost).

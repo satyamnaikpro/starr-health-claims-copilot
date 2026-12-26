@@ -65,6 +65,7 @@ class ExtractedClaimData:
     document_types_found: list[str] = field(default_factory=list)
     pages: list[PageDocument] = field(default_factory=list)
     duplicate_page_ids: list[str] = field(default_factory=list)
+    field_sources: dict[str, str] = field(default_factory=dict)
     extraction_confidence: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:

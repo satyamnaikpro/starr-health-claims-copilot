@@ -102,7 +102,7 @@ mindmap
 - [x] Complete `ARCHITECTURE.md` (system diagram, module map, data model, trade-offs, India data residency notes)
 - [x] Add `requirements.txt` and `Dockerfile` (`DATA_RESIDENCY_REGION=ap-south-1`)
 - [x] Secret scan across `src/` and `sandbox/` (0 hardcoded `starr-sandbox` literals)
-- [ ] Initialize `git` repo, push to public GitHub, and commit daily across all 5 days
+- [x] Initialize `git` repo, push to public GitHub (`satyamnaikpro/starr-health-claims-copilot`), and maintain scoped commits
 
 ### Phase 8: M7 Client Change Request (Date-Versioned `v2` Rules)
 - [x] Add date-versioned rules (`v1` `< 2027-01-01` or missing vs `v2` `>= 2027-01-01`) & pin `rules_version` in outputs and audit log
@@ -112,12 +112,19 @@ mindmap
 - [x] Update Officer Workbench UI to show `rules_version`, `claim_type`, and editable `network` status
 - [x] Add M7 smoke tests covering `v1` unchanged, `v2` daycare bypass, `v2` non-network co-pay & 30% cap, and `/api/eval/claims` (`smoke_test.py` 11/11 pass)
 
+### Phase 9: Final Polish, Bonus & Live Demo Readiness
+- [x] **G1**: Add reproducible per-field F1 evaluation (`python sandbox/run_evals.py --fields`) — **Macro-Avg F1 = `98.0%`** (`100%` on clean fields)
+- [x] **M5**: Track `field_sources` (field → exact PDF/JPG filename) + clickable modal links & `Avg TAT` KPI in Officer Workbench
+- [x] **Live Demo Persistence**: Generate committed synthetic snapshot (`seed_decisions.json`) from actual verified `CLM001`–`CLM020` runs so Vercel never boots to an empty `PENDING` queue
+- [x] **Bonus (+30 pts)**: Add single-claim grounded Officer Q&A Chat (`POST /api/claims/{claim_id}/chat` + compact UI chat widget, zero LLM math)
+
 ---
 
 ## Latest Eval Scorecard
 
 | Date | Dataset | Decision Accuracy | Payable MAE (INR) | Exact Payable Match | Clause Citation Recall | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-27 | `gold_set_20.json` (G1 Field F1) | **98.0% Macro F1** | — | — | — | `patient_name`/`admission_date`/`diagnosis`: `100.0%`; `discharge_date`/`total_billed`: `95.0%` (planted fraud `CLM008`, `CLM016`) |
 | 2026-12-26 | `gold_set_20.json` (LIVE 20/20) | **100.0% (20/20)** | **INR 0.10** | **18 / 20** (20/20 ±₹1) | **100.0%** | Fixed ICU prompt & exact 24m calendar math; 2/2 planted fraud caught, 0 false positives |
 | 2026-12-26 | Real Claims (`CLM001`, `CLM003`, `CLM013`) | 100.0% (3/3) | INR 0.00 | 3 / 3 | 100.0% | Live `gemini-3-flash-preview` Vision OCR + live CloudFront Core v1 SOAP + deterministic rules (zero false flags) |
 | 2026-12-26 | `sandbox/m7_eval_cases.json` | 100.0% (6/6) | INR 0.00 | 6 / 6 | 100.0% | M7 before (`1/6`, MAE `INR 9,638.83`) -> after (`6/6`, MAE `INR 0.00`); `smoke_test.py` 11/11 pass |
@@ -127,6 +134,7 @@ mindmap
 
 ## Scope Changes & Changelog
 
+- **2026-12-27 (Phase 9 Final Polish & Bonus)**: Added `sandbox/run_evals.py --fields` (**`98.0%` Macro-Avg F1**), `field_sources` click-to-preview modal links, `Avg TAT` KPI, pre-loaded `seed_decisions.json` (20 verified claims so Vercel opens rich immediately), and Bonus single-claim grounded Officer Chat (`POST /api/claims/{claim_id}/chat`). Verified `11/11` smoke tests & `6/6` M7 evals.
 - **2026-12-27 (Repo Cleanup & Canonical Data Layout)**: Removed unused `claims/` (`.gitkeep`), dead `VisionOCRProviderStub` (+ unused `os` import in `extractor.py`), and temp `data/gold20_audit.jsonl`. Updated `.gitignore`, `AGENTS.md`, `ARCHITECTURE.md`, and `TASKS.md` to document `data/` as the single local claims location and root metadata copies for Vercel serverless.
 - **2026-12-26 (Live Core v1 SOAP + Gemini Vision Calibration)**: Upgraded `SOAPClient` & `mock_soap_server.py` to live Starr Core v1 contract (`POST /core`, `SOAPAction`, `Login`, `GetPolicy`, idempotent `SubmitClaimDecision`, `GetClaimStatus`, `SMART`/`FAMILY`/`SENIOR` aliases). Switched Gemini Vision OCR to live `gemini-3-flash-preview` and fixed real-OCR parsing edge cases (`Admitted:`/`Discharged:`/`Total:`, `Room Rent per day` double-count, placeholder skipping, `\n`-safe name regex, `Sum insured: Rs` false-positive). Verified **3/3 exact (`INR 0.00` error)** on real `CLM001`, `CLM003`, `CLM013`, **11/11 smoke tests**, and **6/6 M7 evals**.
 - **2026-12-26 (M7 Client Change Request)**: Added date-versioned rules (`v1` `< 2027-01-01` unchanged, `v2` `>= 2027-01-01` enabled), day-care `claim_type` bypass of Cl. 4.1/4.2, non-network hospital 15% co-pay (30% combined cap), `POST`/`GET /api/eval/claims` hook, and Officer Workbench UI controls.

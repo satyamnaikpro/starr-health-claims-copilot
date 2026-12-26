@@ -752,6 +752,25 @@ def test_workbench_api_and_incognito_auth() -> None:
                 audit = json.loads(resp.read().decode("utf-8"))
                 assert audit["integrity_ok"] is True
                 assert len(audit["events"]) == 1
+
+            # 6. Bonus: Single-claim grounded officer chat
+            chat_req = urllib.request.Request(
+                f"{base}/api/claims/CLM001/chat",
+                data=json.dumps({"question": "Why this payout and which clauses apply?"}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Cookie": cookie_header},
+                method="POST",
+            )
+            with urllib.request.urlopen(chat_req, timeout=5) as resp:
+                chat = json.loads(resp.read().decode("utf-8"))
+                assert resp.status == 200 and chat["claim_id"] == "CLM001"
+                assert "5.1" in chat["answer"]
+                assert chat["grounded_on"] == "deterministic_snapshot"
+
+            # 7. Metrics include avg_tat_seconds key
+            met_req = urllib.request.Request(f"{base}/api/metrics", headers={"Cookie": cookie_header})
+            with urllib.request.urlopen(met_req, timeout=5) as resp:
+                met = json.loads(resp.read().decode("utf-8"))
+                assert "avg_tat_seconds" in met and "adjudicated_count" in met
         finally:
             server.shutdown()
 

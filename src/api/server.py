@@ -224,6 +224,15 @@ class WorkbenchApp:
         self.eval_uploads_dir = eval_uploads_dir or (REPO_ROOT / "data" / "eval_uploads")
         self.eval_jobs_dir = self.audit_log.path.parent / "eval_jobs"
         self.claims_index = load_claims_index(app_cfg.claims_index_path)
+        self.seed_decisions: dict[str, dict[str, Any]] = {}
+        seed_path = REPO_ROOT / "seed_decisions.json"
+        if seed_path.exists():
+            try:
+                loaded = json.loads(seed_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    self.seed_decisions = loaded
+            except (OSError, ValueError):
+                self.seed_decisions = {}
         self.soap_client = soap_client or SOAPClient(SOAPConfig.from_env())
         self.pipeline = ClaimsCopilotPipeline(soap_client=self.soap_client, audit_log=self.audit_log)
         gem = GeminiVisionOCRProvider(cache_dir=app_cfg.ocr_cache_dir)
@@ -395,28 +404,39 @@ class WorkbenchApp:
         for entry in self.claims_index:
             seen_ids.add(entry.claim_id)
             ev = latest_by_claim.get(entry.claim_id)
-            decision = "pending"
-            payable_amount = None
-            policy_clauses: list[str] = []
-            reason = "Awaiting adjudication run"
-            rules_version = "v1"
-            claim_type = "inpatient"
-            network: bool | None = network_by_claim.get(entry.claim_id)
+            seed = self.seed_decisions.get(entry.claim_id, {})
+            decision = seed.get("decision", "pending")
+            payable_amount = seed.get("payable_amount")
+            policy_clauses = list(seed.get("policy_clauses", []))
+            reason = seed.get("reason", "Awaiting adjudication run")
+            rules_version = seed.get("rules_version", "v1")
+            claim_type = seed.get("claim_type", "inpatient")
+            network: bool | None = network_by_claim.get(entry.claim_id, seed.get("network"))
+            fraud_flags: list[str] = list(seed.get("fraud_flags", []))
+            fields: dict[str, Any] = dict(seed.get("fields", {}))
+            field_sources: dict[str, str] = dict(seed.get("field_sources", {}))
+            calc_trace: list[dict[str, Any]] = list(seed.get("calculation_trace", []))
+            processing_ms = seed.get("processing_ms")
             if ev:
                 p = ev.get("payload", {})
                 rules_version = p.get("rules_version", rules_version)
                 claim_type = p.get("claim_type", claim_type)
+                if "fraud_flags" in p:
+                    fraud_flags = list(p["fraud_flags"])
                 if ev.get("action") == "officer_override":
                     after = p.get("after", {})
                     decision = after.get("decision", "query")
                     payable_amount = after.get("payable_amount")
                     reason = f"Officer override: {p.get('note', '')}".strip()
-                    policy_clauses = p.get("policy_clauses", [])
-                else:
-                    decision = p.get("decision", "pending")
-                    payable_amount = p.get("payable_amount")
-                    reason = p.get("reason", "")
-                    policy_clauses = p.get("policy_clauses", [])
+                    policy_clauses = p.get("policy_clauses", policy_clauses)
+                elif ev.get("action") == "adjudication_completed":
+                    decision = p.get("decision", decision)
+                    payable_amount = p.get("payable_amount", payable_amount)
+                    reason = p.get("reason", reason)
+                    policy_clauses = p.get("policy_clauses", policy_clauses)
+
+            if entry.claim_id in self._eval_claims:
+                calc_trace = self._eval_claims[entry.claim_id][2].get("calculation_trace", calc_trace)
 
             avail = entry.local_availability(self.claims_dir)
             if avail["downloaded"] > 0:
@@ -444,11 +464,11 @@ class WorkbenchApp:
                     "rules_version": rules_version,
                     "claim_type": claim_type,
                     "network": network,
-                    "calculation_trace": (
-                        self._eval_claims[entry.claim_id][2].get("calculation_trace", [])
-                        if entry.claim_id in self._eval_claims
-                        else []
-                    ),
+                    "fraud_flags": fraud_flags,
+                    "fields": fields,
+                    "field_sources": field_sources,
+                    "calculation_trace": calc_trace,
+                    "processing_ms": processing_ms,
                     "last_audit_id": ev.get("audit_id") if ev else None,
                 }
             )
@@ -472,23 +492,119 @@ class WorkbenchApp:
                     "rules_version": res.get("rules_version", "v1"),
                     "claim_type": res.get("claim_type", "inpatient"),
                     "network": res.get("network"),
+                    "fraud_flags": res.get("fraud_flags", []),
+                    "fields": {
+                        "patient_name": claim.patient_name,
+                        "hospital_name": claim.hospital_name,
+                        "admission_date": claim.admission_date,
+                        "discharge_date": claim.discharge_date,
+                        "diagnosis": claim.diagnosis,
+                        "total_billed": res.get("total_billed"),
+                    },
+                    "field_sources": claim.field_sources,
                     "files_available": len(claim.pages) > 0 or bool(self.claims_file_base_url),
                     "storage_mode": "local" if claim.pages else "serverless_metadata_only",
                     "calculation_trace": res.get("calculation_trace", []),
+                    "processing_ms": None,
                     "last_audit_id": res.get("audit_id"),
                 }
             )
         return items
 
+    def answer_claim_question(self, claim_id: str, question: str) -> dict[str, Any]:
+        """Bonus: Single-claim grounded Q&A strictly from extracted facts & rule trace."""
+        claims = {c["claim_id"]: c for c in self.build_claims_list()}
+        c = claims.get(claim_id)
+        if not c:
+            raise KeyError(claim_id)
+
+        q = (question or "").strip().lower()
+        fields = c.get("fields", {})
+        sources = c.get("field_sources", {})
+        trace = c.get("calculation_trace", [])
+        clauses = c.get("policy_clauses", [])
+        flags = c.get("fraud_flags", [])
+
+        # Grounded deterministic answers (zero LLM math).
+        parts: list[str] = []
+        citations: list[str] = []
+
+        if any(k in q for k in ("fraud", "flag", "suspicious", "tamper", "mismatch", "duplicate")):
+            if flags:
+                parts.append(f"Flagged under Clause 7.4: {', '.join(flags)}.")
+                citations.append("Cl. 7.4")
+            else:
+                parts.append("No fraud or inconsistency flags were triggered on this claim.")
+        elif any(k in q for k in ("clause", "rule", "cite", "policy", "why")):
+            if clauses:
+                parts.append(f"Applicable clauses: {', '.join('Cl. ' + cl for cl in clauses)}.")
+                citations.extend([f"Cl. {cl}" for cl in clauses])
+            parts.append(f"Decision is {str(c['decision']).upper()} (payable INR {c['payable_amount'] if c['payable_amount'] is not None else 'pending'}). Reason: {c.get('reason', '-')}")
+            if trace:
+                steps_txt = "; ".join(f"Cl. {st['clause']} {st['label']}: -INR {st['deduction']:,.0f}" for st in trace)
+                parts.append(f"Deduction breakdown: {steps_txt}.")
+        elif any(k in q for k in ("source", "page", "where", "file", "document", "proof")):
+            if sources:
+                parts.append("Extracted field sources: " + "; ".join(f"{k} -> {v}" for k, v in sources.items()) + ".")
+                citations.extend(sorted(set(sources.values())))
+            else:
+                parts.append(f"Claim documents: {', '.join(c.get('files', []))}.")
+        elif any(k in q for k in ("diagnosis", "illness", "disease", "condition")):
+            src = sources.get("diagnosis", "claim docs")
+            parts.append(f"Diagnosis: {fields.get('diagnosis') or 'Not extracted'} (source: {src}).")
+            citations.append(src)
+        elif any(k in q for k in ("date", "admit", "discharge", "stay")):
+            parts.append(
+                f"Admission: {fields.get('admission_date') or 'N/A'} (source: {sources.get('admission_date', 'N/A')}); "
+                f"Discharge: {fields.get('discharge_date') or 'N/A'} (source: {sources.get('discharge_date', 'N/A')})."
+            )
+        elif any(k in q for k in ("pay", "amount", "deduct", "total", "math", "bill", "copay", "co-pay", "room")):
+            if trace:
+                steps_txt = "; ".join(
+                    f"Cl. {st['clause']} {st['label']}: INR {st['before_amount']:,.0f} - INR {st['deduction']:,.0f} = INR {st['after_amount']:,.0f}"
+                    for st in trace
+                )
+                parts.append(f"Deterministic calculation (rules {c.get('rules_version', 'v1')}, {c.get('claim_type', 'inpatient')}): {steps_txt}. Final payable: INR {c['payable_amount']}.")
+                citations.extend([f"Cl. {st['clause']}" for st in trace])
+            else:
+                parts.append(f"Total billed: {fields.get('total_billed', 'N/A')}, payable: {c['payable_amount'] if c['payable_amount'] is not None else 'pending'}.")
+        elif any(k in q for k in ("patient", "name", "hospital", "network")):
+            parts.append(
+                f"Patient: {fields.get('patient_name') or 'N/A'} (source: {sources.get('patient_name', 'N/A')}); "
+                f"Hospital: {fields.get('hospital_name') or 'N/A'}; Network: {c.get('network')}."
+            )
+        else:
+            parts.append(
+                f"{claim_id} ({c['policy_number']}, rules {c.get('rules_version', 'v1')}, {c.get('claim_type', 'inpatient')}): "
+                f"decision={str(c['decision']).upper()}, payable=INR {c['payable_amount']}, "
+                f"diagnosis={fields.get('diagnosis') or 'N/A'}, clauses={clauses or 'none'}, fraud_flags={flags or 'none'}. "
+                f"Reason: {c.get('reason', '-')}"
+            )
+            citations.extend([f"Cl. {cl}" for cl in clauses])
+
+        return {
+            "claim_id": claim_id,
+            "question": question,
+            "answer": " ".join(parts),
+            "citations": list(dict.fromkeys(citations)),
+            "grounded_on": "deterministic_snapshot",
+        }
+
     def build_metrics(self) -> dict[str, Any]:
         claims = self.build_claims_list()
         counts = {"approve": 0, "partial": 0, "reject": 0, "query": 0, "pending": 0}
+        tat_ms_values: list[float] = []
         for c in claims:
             dec = c["decision"]
             counts[dec] = counts.get(dec, 0) + 1
+            if c.get("processing_ms") is not None:
+                tat_ms_values.append(float(c["processing_ms"]))
+        avg_tat_s = round((sum(tat_ms_values) / len(tat_ms_values)) / 1000.0, 2) if tat_ms_values else None
         ok, err = self.audit_log.verify_integrity()
         return {
             "total_claims": len(claims),
+            "adjudicated_count": len(claims) - counts.get("pending", 0),
+            "avg_tat_seconds": avg_tat_s,
             "counts": counts,
             "audit_integrity_ok": ok,
             "audit_integrity_error": err,
@@ -688,6 +804,23 @@ def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
                     {"ok": True},
                     headers={"Set-Cookie": f"{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"},
                 )
+                return
+
+            if path.startswith("/api/claims/") and path.endswith("/chat"):
+                if not self._require_auth():
+                    return
+                claim_id = path[len("/api/claims/") : -len("/chat")].strip("/")
+                body = self._read_json()
+                question = str(body.get("question", "")).strip()
+                if not question:
+                    self._send_json(400, {"error": "question must be non-empty"})
+                    return
+                try:
+                    reply = app.answer_claim_question(claim_id, question)
+                except KeyError:
+                    self._send_json(404, {"error": f"Claim {claim_id} not found"})
+                    return
+                self._send_json(200, reply)
                 return
 
             if path.startswith("/api/claims/") and path.endswith("/network"):

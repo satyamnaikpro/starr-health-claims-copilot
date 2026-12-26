@@ -63,8 +63,9 @@
     .content { padding: 20px 24px; flex: 1; }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-    .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 1280px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 780px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .kpi { padding: 14px 16px; }
     .kpi .lbl { font-size: 11.5px; color: var(--muted); font-weight: 500; }
     .kpi .num { font-size: 24px; font-weight: 700; margin-top: 4px; letter-spacing: -.02em; }
@@ -204,7 +205,8 @@
           <div class="card kpi"><div class="lbl">Partial</div><div class="num" id="kpiPartial" style="color:var(--partial)">0</div></div>
           <div class="card kpi"><div class="lbl">Query (Cl. 7.4)</div><div class="num" id="kpiQuery" style="color:var(--query)">0</div></div>
           <div class="card kpi"><div class="lbl">Reject</div><div class="num" id="kpiReject" style="color:var(--reject)">0</div></div>
-          <div class="card kpi"><div class="lbl">Audit Chain</div><div class="num" id="kpiAudit" style="font-size:16px;padding-top:6px;">-</div></div>
+          <div class="card kpi"><div class="lbl">Avg TAT (vs 4d)</div><div class="num" id="kpiTat" style="font-size:19px;color:var(--accent);padding-top:4px;">-</div></div>
+          <div class="card kpi"><div class="lbl">Audit Chain</div><div class="num" id="kpiAudit" style="font-size:15px;padding-top:6px;">-</div></div>
         </div>
 
         <!-- Tab: Queue / Fraud -->
@@ -406,6 +408,7 @@
         document.getElementById("kpiQuery").textContent = m.data.counts.query || 0;
         document.getElementById("kpiReject").textContent = m.data.counts.reject || 0;
         document.getElementById("navFraudCount").textContent = (m.data.counts.query || 0) + (m.data.counts.reject || 0);
+        document.getElementById("kpiTat").textContent = m.data.avg_tat_seconds != null ? m.data.avg_tat_seconds + "s" : "-";
         const kAudit = document.getElementById("kpiAudit");
         kAudit.textContent = m.data.audit_integrity_ok ? "VERIFIED" : "BROKEN";
         kAudit.style.color = m.data.audit_integrity_ok ? "var(--approve)" : "var(--reject)";
@@ -489,6 +492,35 @@
             <table style="font-size:11.5px;"><thead><tr><th>Clause</th><th>Step</th><th style="text-align:right;">Before</th><th style="text-align:right;">Deducted</th><th style="text-align:right;">After</th></tr></thead><tbody>${traceRows}</tbody></table></div>`
         : "";
 
+      const flagChips = (c.fraud_flags || []).map(fl => `<span class="badge query" style="margin:2px 4px 2px 0;">${fl}</span>`).join("");
+      const fieldMap = c.fields || {};
+      const fieldSources = c.field_sources || {};
+      const fieldLabels = [
+        ["patient_name", "Patient"],
+        ["hospital_name", "Hospital"],
+        ["admission_date", "Admitted"],
+        ["discharge_date", "Discharged"],
+        ["diagnosis", "Diagnosis"],
+        ["total_billed", "Total Billed"],
+      ];
+      const fieldRows = fieldLabels.filter(([k]) => fieldMap[k] != null && fieldMap[k] !== "").map(([k, lbl]) => {
+        const val = k === "total_billed" ? "INR " + Number(fieldMap[k]).toLocaleString() : fieldMap[k];
+        const srcFile = fieldSources[k];
+        let srcCell = `<span style="color:var(--muted);font-size:11px;">-</span>`;
+        if (srcFile) {
+          const isImg = /\.(jpe?g|png|webp)$/i.test(srcFile);
+          const srcUrl = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(srcFile)}`;
+          srcCell = canLoadFiles
+            ? `<button type="button" class="chip" style="margin:0;cursor:pointer;color:var(--accent);" onclick="openDocModal('${c.claim_id}','${srcFile}','${srcUrl}',${isImg})">${srcFile}</button>`
+            : `<span class="chip" style="margin:0;">${srcFile}</span>`;
+        }
+        return `<tr><td style="color:var(--muted);">${lbl}</td><td style="font-weight:600;">${val}</td><td style="text-align:right;">${srcCell}</td></tr>`;
+      }).join("");
+      const fieldsBlock = fieldRows
+        ? `<div style="margin-bottom:14px;"><div class="section-title">Extracted Fields &amp; Source Pages</div>
+            <table style="font-size:11.8px;"><thead><tr><th>Field</th><th>Value</th><th style="text-align:right;">Source Page</th></tr></thead><tbody>${fieldRows}</tbody></table></div>`
+        : "";
+
       document.getElementById("detailPane").innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <h3 style="margin:0;font-size:18px;">${c.claim_id}</h3>
@@ -502,9 +534,12 @@
           Policy: <strong style="color:var(--text);">${c.policy_number}</strong> ·
           Payable: <strong style="color:var(--text);">${c.payable_amount != null ? "INR " + Number(c.payable_amount).toLocaleString() : "Pending"}</strong> ·
           Hospital: <strong style="color:${netColor}">${netLabel}</strong>
+          ${c.processing_ms != null ? ` · TAT: <strong style="color:var(--accent);">${(c.processing_ms / 1000).toFixed(2)}s</strong>` : ""}
         </p>
+        ${flagChips ? `<div style="margin-bottom:10px;"><div class="section-title">Fraud / Quality Flags (Cl. 7.4)</div>${flagChips}</div>` : ""}
         <div style="font-size:13px;margin-bottom:10px;line-height:1.45;"><strong>Reason:</strong> ${c.reason || "-"}</div>
         <div style="margin-bottom:12px;"><div class="section-title">Cited Clauses</div>${clauses}</div>
+        ${fieldsBlock}
         ${traceBlock}
         <div style="margin-bottom:14px;">
           <div class="section-title">Claim Documents (${c.file_count})${canLoadFiles ? " · click to preview" : ""}</div>
@@ -522,6 +557,18 @@
           </div>
           <button class="secondary" onclick="updateNetwork('${c.claim_id}')">Set Network &amp; Re-run</button>
         </div>
+        <hr class="divider" />
+        <div class="section-title" style="font-size:13px;">Ask Copilot (Grounded on ${c.claim_id})</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" class="secondary" style="padding:5px 9px;font-size:11px;" onclick="askCopilot('${c.claim_id}','Why this payout and which clauses apply?')">Why this payout?</button>
+          <button type="button" class="secondary" style="padding:5px 9px;font-size:11px;" onclick="askCopilot('${c.claim_id}','Are there any fraud flags?')">Any fraud flags?</button>
+          <button type="button" class="secondary" style="padding:5px 9px;font-size:11px;" onclick="askCopilot('${c.claim_id}','Where did each extracted field come from?')">Source pages?</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="chatInput" placeholder="Ask about ${c.claim_id}..." onkeydown="if(event.key==='Enter')askCopilot('${c.claim_id}')" />
+          <button type="button" onclick="askCopilot('${c.claim_id}')">Ask</button>
+        </div>
+        <div id="chatLog" style="margin-top:8px;"></div>
         <hr class="divider" />
         <div class="section-title" style="font-size:13px;">Officer Override (Immutable Audit Log)</div>
         <label>Decision</label>
@@ -543,6 +590,26 @@
         <div class="section-title" style="font-size:13px;">Audit Timeline</div>
         ${events}
       `;
+    }
+
+    async function askCopilot(id, preset) {
+      const input = document.getElementById("chatInput");
+      const question = (preset || input.value || "").trim();
+      if (!question) return;
+      input.value = "";
+      const r = await api("/api/claims/" + encodeURIComponent(id) + "/chat", {
+        method: "POST",
+        body: JSON.stringify({ question }),
+      });
+      const log = document.getElementById("chatLog");
+      if (r.ok) {
+        const cites = (r.data.citations || []).map(x => `<span class="chip" style="font-size:10px;">${x}</span>`).join("");
+        log.innerHTML = `<div class="audit-item" style="border-left-color:#22c55e;">
+          <div style="color:var(--muted);font-size:11px;margin-bottom:3px;">Q: ${question}</div>
+          <div style="font-size:12.5px;line-height:1.45;">${r.data.answer}</div>
+          ${cites ? `<div style="margin-top:5px;">${cites}</div>` : ""}
+        </div>` + log.innerHTML;
+      }
     }
 
     async function updateNetwork(id) {

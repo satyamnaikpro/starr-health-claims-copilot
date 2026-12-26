@@ -161,9 +161,101 @@ def run_m7_eval() -> None:
         print(f"Summary [{label}]: {exact}/{len(cases)} exact | Payable MAE = INR {mae:,.2f}")
 
 
+def _normalize_field_val(field: str, val: Any) -> str:
+    import re
+
+    if val is None:
+        return ""
+    if field == "total_billed":
+        try:
+            return str(round(float(val)))
+        except (TypeError, ValueError):
+            return str(val).strip()
+    s = str(val).strip().lower()
+    if field == "diagnosis":
+        # Strip ICD-10 parenthetical code like "(a90)" or "(h25.9)" for fair matching.
+        s = re.sub(r"\s*\([^)]*\)", "", s).strip()
+    return re.sub(r"\s+", " ", s)
+
+
+def run_field_f1_eval() -> dict[str, Any]:
+    """G1: Reproducible per-field Precision, Recall, and F1 on gold_set_20.json."""
+    from src.adapters.claims_loader import load_claims_index, load_gold_set
+    from src.config import AppConfig
+    from src.ingestion import GeminiVisionOCRProvider, IngestionQueue
+
+    cfg = AppConfig.from_env()
+    entries = {e.claim_id: e for e in load_claims_index(cfg.claims_index_path)}
+    gold = load_gold_set(cfg.gold_set_path)
+    fields = ("patient_name", "admission_date", "discharge_date", "diagnosis", "total_billed")
+    stats = {f: {"tp": 0, "fp": 0, "fn": 0} for f in fields}
+
+    ocr = GeminiVisionOCRProvider(cache_dir=cfg.ocr_cache_dir)
+    queue = IngestionQueue(max_workers=2, ocr_provider=ocr)
+    processed = 0
+    try:
+        for g in gold:
+            cid = g["claim_id"]
+            if cid not in entries:
+                continue
+            paths = entries[cid].resolved_paths(cfg.claims_dir)
+            if not all(p.exists() for p in paths):
+                continue
+            ex = queue.wait(queue.submit_claim(cid, paths).job_id, timeout=60)
+            processed += 1
+            pred_map = {
+                "patient_name": ex.patient_name,
+                "admission_date": ex.admission_date,
+                "discharge_date": ex.discharge_date,
+                "diagnosis": ex.diagnosis,
+                "total_billed": ex.stated_total_billed if ex.stated_total_billed is not None else ex.computed_line_items_total,
+            }
+            for f in fields:
+                exp_n = _normalize_field_val(f, g.get(f))
+                pred_n = _normalize_field_val(f, pred_map.get(f))
+                if not exp_n and not pred_n:
+                    continue
+                if f == "diagnosis" and exp_n and pred_n and (exp_n in pred_n or pred_n in exp_n):
+                    stats[f]["tp"] += 1
+                elif exp_n == pred_n:
+                    stats[f]["tp"] += 1
+                else:
+                    if pred_n:
+                        stats[f]["fp"] += 1
+                    if exp_n:
+                        stats[f]["fn"] += 1
+    finally:
+        queue.shutdown()
+
+    print("=" * 82)
+    print(f"G1 Field-Level Extraction F1 — gold_set_20.json ({processed} claims evaluated)")
+    print("=" * 82)
+    print(f"{'Field':<18} {'TP':>4} {'FP':>4} {'FN':>4} {'Prec':>8} {'Rec':>8} {'F1':>8}")
+    print("-" * 82)
+    f1s: list[float] = []
+    report: dict[str, Any] = {"claims_evaluated": processed, "fields": {}}
+    for f in fields:
+        tp, fp, fn = stats[f]["tp"], stats[f]["fp"], stats[f]["fn"]
+        prec = tp / (tp + fp) if (tp + fp) else 0.0
+        rec = tp / (tp + fn) if (tp + fn) else 0.0
+        f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+        f1s.append(f1)
+        report["fields"][f] = {"tp": tp, "fp": fp, "fn": fn, "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4)}
+        print(f"{f:<18} {tp:>4} {fp:>4} {fn:>4} {prec:>7.1%} {rec:>7.1%} {f1:>7.1%}")
+    macro_f1 = sum(f1s) / len(f1s) if f1s else 0.0
+    report["macro_f1"] = round(macro_f1, 4)
+    print("-" * 82)
+    print(f"{'Macro-Avg F1':<18} {'':>14} {'':>8} {'':>8} {macro_f1:>7.1%}")
+    print("=" * 82)
+    return report
+
+
 def main() -> None:
     if "--m7" in sys.argv:
         run_m7_eval()
+        return
+    if "--fields" in sys.argv:
+        run_field_f1_eval()
         return
 
     if not GOLD_SET_PATH.exists():

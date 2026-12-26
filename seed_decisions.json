@@ -1,0 +1,1176 @@
+{
+  "CLM001": {
+    "claim_id": "CLM001",
+    "policy_number": "STH2400074",
+    "decision": "approve",
+    "payable_amount": 51300,
+    "total_billed": 51950.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 51950.0,
+        "deduction": 650.0,
+        "after_amount": 51300.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Geeta Menon",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-11-21",
+      "discharge_date": "2026-11-27",
+      "diagnosis": "Dengue fever (A90)",
+      "total_billed": 51950.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_03.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_03.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 7037.7
+  },
+  "CLM002": {
+    "claim_id": "CLM002",
+    "policy_number": "STH2401147",
+    "decision": "partial",
+    "payable_amount": 29900,
+    "total_billed": 32900.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 32900.0,
+        "deduction": 3000.0,
+        "after_amount": 29900.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Dinesh Naidu",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-02",
+      "discharge_date": "2026-10-04",
+      "diagnosis": "Pneumonia (J18.9)",
+      "total_billed": 32900.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_2771.jpg",
+      "admission_date": "scan_03.pdf",
+      "discharge_date": "scan_03.pdf",
+      "diagnosis": "scan_03.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 5427.0
+  },
+  "CLM003": {
+    "claim_id": "CLM003",
+    "policy_number": "STH2402405",
+    "decision": "partial",
+    "payable_amount": 83767,
+    "total_billed": 139300.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "5.1"
+    ],
+    "reason": "Proportionate deduction at 55.6% applied (clauses 4.1, 4.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 139300.0,
+        "deduction": 2200.0,
+        "after_amount": 137100.0,
+        "note": ""
+      },
+      {
+        "clause": "4.1",
+        "label": "NORMAL Room Rent Cap (INR 10,000/day)",
+        "before_amount": 137100.0,
+        "deduction": 48000.0,
+        "after_amount": 89100.0,
+        "note": "Actual INR 18,000/day x 6d"
+      },
+      {
+        "clause": "4.2",
+        "label": "Proportionate Deduction",
+        "before_amount": 89100.0,
+        "deduction": 5333.33,
+        "after_amount": 83766.67,
+        "note": "Ratio 0.5556 applied to nursing/doctor/surgeon/anaesthetist/OT"
+      }
+    ],
+    "fields": {
+      "patient_name": "Venkat Pillai",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-11-21",
+      "discharge_date": "2026-11-27",
+      "diagnosis": "Dengue fever (A90)",
+      "total_billed": 139300.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_2242.jpg",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_03.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 2191.3
+  },
+  "CLM004": {
+    "claim_id": "CLM004",
+    "policy_number": "STH2400222",
+    "decision": "approve",
+    "payable_amount": 35700,
+    "total_billed": 35950.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 35950.0,
+        "deduction": 250.0,
+        "after_amount": 35700.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Lalitha Bhatt",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-10-04",
+      "discharge_date": "2026-10-07",
+      "diagnosis": "Typhoid fever (A01.0)",
+      "total_billed": 35950.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_03.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill",
+      "member_id"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 2876.4
+  },
+  "CLM005": {
+    "claim_id": "CLM005",
+    "policy_number": "STH2402479",
+    "decision": "partial",
+    "payable_amount": 33733,
+    "total_billed": 53200.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "5.1"
+    ],
+    "reason": "Proportionate deduction at 55.6% applied (clauses 4.1, 4.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 53200.0,
+        "deduction": 2400.0,
+        "after_amount": 50800.0,
+        "note": ""
+      },
+      {
+        "clause": "4.1",
+        "label": "NORMAL Room Rent Cap (INR 6,000/day)",
+        "before_amount": 50800.0,
+        "deduction": 14400.0,
+        "after_amount": 36400.0,
+        "note": "Actual INR 10,800/day x 3d"
+      },
+      {
+        "clause": "4.2",
+        "label": "Proportionate Deduction",
+        "before_amount": 36400.0,
+        "deduction": 2666.67,
+        "after_amount": 33733.33,
+        "note": "Ratio 0.5556 applied to nursing/doctor/surgeon/anaesthetist/OT"
+      }
+    ],
+    "fields": {
+      "patient_name": "Mohan Joshi",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-10-04",
+      "discharge_date": "2026-10-07",
+      "diagnosis": "Pneumonia (J18.9)",
+      "total_billed": 53200.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_8625.jpg",
+      "hospital_name": "IMG_8625.jpg",
+      "policy_number": "IMG_4207.jpg",
+      "admission_date": "IMG_8625.jpg",
+      "discharge_date": "IMG_8625.jpg",
+      "diagnosis": "IMG_8625.jpg",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 5976.9
+  },
+  "CLM006": {
+    "claim_id": "CLM006",
+    "policy_number": "STH2402516",
+    "decision": "approve",
+    "payable_amount": 84400,
+    "total_billed": 85600.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 85600.0,
+        "deduction": 1200.0,
+        "after_amount": 84400.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Anita Iyer",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-11-05",
+      "discharge_date": "2026-11-07",
+      "diagnosis": "Acute appendicitis (K35.8)",
+      "total_billed": 85600.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 3920.8
+  },
+  "CLM007": {
+    "claim_id": "CLM007",
+    "policy_number": "STH2401221",
+    "decision": "approve",
+    "payable_amount": 83900,
+    "total_billed": 84900.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 84900.0,
+        "deduction": 1000.0,
+        "after_amount": 83900.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Naveen Iyer",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-10-14",
+      "discharge_date": "2026-10-20",
+      "diagnosis": "Pneumonia (J18.9)",
+      "total_billed": 84900.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_05.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 4596.4
+  },
+  "CLM008": {
+    "claim_id": "CLM008",
+    "policy_number": "STH2402072",
+    "decision": "query",
+    "payable_amount": 43743,
+    "total_billed": 57250.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "5.1",
+      "7.4"
+    ],
+    "reason": "Bill total does not match its line items (clause 7.4); Proportionate deduction at 71.4% applied (clauses 4.1, 4.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [
+      "total_mismatch"
+    ],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 57250.0,
+        "deduction": 650.0,
+        "after_amount": 56600.0,
+        "note": ""
+      },
+      {
+        "clause": "4.1",
+        "label": "NORMAL Room Rent Cap (INR 5,000/day)",
+        "before_amount": 56600.0,
+        "deduction": 10000.0,
+        "after_amount": 46600.0,
+        "note": "Actual INR 7,000/day x 5d"
+      },
+      {
+        "clause": "4.2",
+        "label": "Proportionate Deduction",
+        "before_amount": 46600.0,
+        "deduction": 2857.14,
+        "after_amount": 43742.86,
+        "note": "Ratio 0.7143 applied to nursing/doctor/surgeon/anaesthetist/OT"
+      }
+    ],
+    "fields": {
+      "patient_name": "Arvind Rao",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-11-17",
+      "discharge_date": "2026-11-22",
+      "diagnosis": "Dengue fever (A90)",
+      "total_billed": 57250.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_6120.jpg",
+      "hospital_name": "scan_02.pdf",
+      "policy_number": "IMG_6120.jpg",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_02.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 3645.8
+  },
+  "CLM009": {
+    "claim_id": "CLM009",
+    "policy_number": "STH2400555",
+    "decision": "partial",
+    "payable_amount": 100080,
+    "total_billed": 125700.0,
+    "policy_clauses": [
+      "5.1",
+      "6.1"
+    ],
+    "reason": "Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 125700.0,
+        "deduction": 600.0,
+        "after_amount": 125100.0,
+        "note": ""
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 125100.0,
+        "deduction": 25020.0,
+        "after_amount": 100080.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Arvind Chauhan",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-22",
+      "discharge_date": "2026-10-28",
+      "diagnosis": "Fracture of radius (S52.5)",
+      "total_billed": 125700.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_8265.jpg",
+      "admission_date": "scan_03.pdf",
+      "discharge_date": "scan_03.pdf",
+      "diagnosis": "scan_03.pdf",
+      "total_billed": "scan_05.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 5367.9
+  },
+  "CLM010": {
+    "claim_id": "CLM010",
+    "policy_number": "STH2402960",
+    "decision": "partial",
+    "payable_amount": 44144,
+    "total_billed": 68100.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "5.1"
+    ],
+    "reason": "Proportionate deduction at 55.6% applied (clauses 4.1, 4.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 68100.0,
+        "deduction": 1200.0,
+        "after_amount": 66900.0,
+        "note": ""
+      },
+      {
+        "clause": "4.1",
+        "label": "NORMAL Room Rent Cap (INR 6,000/day)",
+        "before_amount": 66900.0,
+        "deduction": 19200.0,
+        "after_amount": 47700.0,
+        "note": "Actual INR 10,800/day x 4d"
+      },
+      {
+        "clause": "4.2",
+        "label": "Proportionate Deduction",
+        "before_amount": 47700.0,
+        "deduction": 3555.56,
+        "after_amount": 44144.44,
+        "note": "Ratio 0.5556 applied to nursing/doctor/surgeon/anaesthetist/OT"
+      }
+    ],
+    "fields": {
+      "patient_name": "Anita Das",
+      "hospital_name": "Shree Sai Nursing Home",
+      "admission_date": "2026-10-14",
+      "discharge_date": "2026-10-18",
+      "diagnosis": "Typhoid fever (A01.0)",
+      "total_billed": 68100.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_3977.jpg",
+      "hospital_name": "IMG_3977.jpg",
+      "policy_number": "IMG_9203.jpg",
+      "admission_date": "IMG_3977.jpg",
+      "discharge_date": "IMG_3977.jpg",
+      "diagnosis": "IMG_3977.jpg",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 3972.7
+  },
+  "CLM011": {
+    "claim_id": "CLM011",
+    "policy_number": "STH2401776",
+    "decision": "approve",
+    "payable_amount": 114500,
+    "total_billed": 114750.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 114750.0,
+        "deduction": 250.0,
+        "after_amount": 114500.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Shobha Kulkarni",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-10-25",
+      "discharge_date": "2026-10-28",
+      "diagnosis": "Acute appendicitis (K35.8)",
+      "total_billed": 114750.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_8387.jpg",
+      "hospital_name": "IMG_8387.jpg",
+      "policy_number": "scan_04.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "scan_02.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 6012.1
+  },
+  "CLM012": {
+    "claim_id": "CLM012",
+    "policy_number": "STH2401961",
+    "decision": "partial",
+    "payable_amount": 40000,
+    "total_billed": 107800.0,
+    "policy_clauses": [
+      "4.3",
+      "5.1"
+    ],
+    "reason": "Cataract sub-limit INR 40,000 (clause 4.3)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 107800.0,
+        "deduction": 1200.0,
+        "after_amount": 106600.0,
+        "note": ""
+      },
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 40,000)",
+        "before_amount": 106600.0,
+        "deduction": 66600.0,
+        "after_amount": 40000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Prakash Bhatt",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-10-08",
+      "discharge_date": "2026-10-09",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 107800.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_2842.jpg",
+      "admission_date": "IMG_4314.jpg",
+      "discharge_date": "IMG_4314.jpg",
+      "diagnosis": "IMG_4314.jpg",
+      "total_billed": "scan_05.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 3849.4
+  },
+  "CLM013": {
+    "claim_id": "CLM013",
+    "policy_number": "STH2401702",
+    "decision": "partial",
+    "payable_amount": 24000,
+    "total_billed": 84500.0,
+    "policy_clauses": [
+      "4.3",
+      "5.1",
+      "6.1"
+    ],
+    "reason": "Cataract sub-limit INR 30,000 (clause 4.3); Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 84500.0,
+        "deduction": 600.0,
+        "after_amount": 83900.0,
+        "note": ""
+      },
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 30,000)",
+        "before_amount": 83900.0,
+        "deduction": 53900.0,
+        "after_amount": 30000.0,
+        "note": ""
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 30000.0,
+        "deduction": 6000.0,
+        "after_amount": 24000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Naveen Joshi",
+      "hospital_name": "Precision Diagnostics Lab",
+      "admission_date": "2026-11-15",
+      "discharge_date": "2026-11-16",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 84500.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "IMG_9797.jpg",
+      "admission_date": "scan_04.pdf",
+      "discharge_date": "scan_04.pdf",
+      "diagnosis": "scan_04.pdf",
+      "total_billed": "scan_05.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 3078.6
+  },
+  "CLM014": {
+    "claim_id": "CLM014",
+    "policy_number": "STH2400962",
+    "decision": "partial",
+    "payable_amount": 56080,
+    "total_billed": 70500.0,
+    "policy_clauses": [
+      "5.1",
+      "6.1"
+    ],
+    "reason": "Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 70500.0,
+        "deduction": 400.0,
+        "after_amount": 70100.0,
+        "note": ""
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 70100.0,
+        "deduction": 14020.0,
+        "after_amount": 56080.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Geeta Saxena",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-11-21",
+      "discharge_date": "2026-11-27",
+      "diagnosis": "Pneumonia (J18.9)",
+      "total_billed": 70500.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_5240.jpg",
+      "hospital_name": "IMG_5240.jpg",
+      "policy_number": "IMG_5907.jpg",
+      "admission_date": "scan_03.pdf",
+      "discharge_date": "scan_03.pdf",
+      "diagnosis": "scan_03.pdf",
+      "total_billed": "scan_04.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 3518.1
+  },
+  "CLM015": {
+    "claim_id": "CLM015",
+    "policy_number": "STH2400518",
+    "decision": "partial",
+    "payable_amount": 59844,
+    "total_billed": 97000.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "5.1"
+    ],
+    "reason": "Proportionate deduction at 55.6% applied (clauses 4.1, 4.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 97000.0,
+        "deduction": 1600.0,
+        "after_amount": 95400.0,
+        "note": ""
+      },
+      {
+        "clause": "4.1",
+        "label": "NORMAL Room Rent Cap (INR 10,000/day)",
+        "before_amount": 95400.0,
+        "deduction": 32000.0,
+        "after_amount": 63400.0,
+        "note": "Actual INR 18,000/day x 4d"
+      },
+      {
+        "clause": "4.2",
+        "label": "Proportionate Deduction",
+        "before_amount": 63400.0,
+        "deduction": 3555.56,
+        "after_amount": 59844.44,
+        "note": "Ratio 0.5556 applied to nursing/doctor/surgeon/anaesthetist/OT"
+      }
+    ],
+    "fields": {
+      "patient_name": "Kavita Saxena",
+      "hospital_name": "City Care Hospital",
+      "admission_date": "2026-11-24",
+      "discharge_date": "2026-11-28",
+      "diagnosis": "Dengue fever (A90)",
+      "total_billed": 97000.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_5074.jpg",
+      "hospital_name": "IMG_5074.jpg",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_02.pdf",
+      "discharge_date": "scan_02.pdf",
+      "diagnosis": "IMG_7050.jpg",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 2987.3
+  },
+  "CLM016": {
+    "claim_id": "CLM016",
+    "policy_number": "STH2402368",
+    "decision": "query",
+    "payable_amount": 40000,
+    "total_billed": 139250.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "5.1",
+      "7.4"
+    ],
+    "reason": "Discharge date before admission date on documents (clause 7.4); Proportionate deduction at 55.6% applied (clauses 4.1, 4.2); Cataract sub-limit INR 40,000 (clause 4.3)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [
+      "impossible_dates"
+    ],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 139250.0,
+        "deduction": 250.0,
+        "after_amount": 139000.0,
+        "note": ""
+      },
+      {
+        "clause": "4.1",
+        "label": "NORMAL Room Rent Cap (INR 10,000/day)",
+        "before_amount": 139000.0,
+        "deduction": 8000.0,
+        "after_amount": 131000.0,
+        "note": "Actual INR 18,000/day x 1d"
+      },
+      {
+        "clause": "4.2",
+        "label": "Proportionate Deduction",
+        "before_amount": 131000.0,
+        "deduction": 30222.22,
+        "after_amount": 100777.78,
+        "note": "Ratio 0.5556 applied to nursing/doctor/surgeon/anaesthetist/OT"
+      },
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 40,000)",
+        "before_amount": 100777.78,
+        "deduction": 60777.78,
+        "after_amount": 40000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Anita Bhatt",
+      "hospital_name": "Lotus Eye Centre",
+      "admission_date": "2026-10-16",
+      "discharge_date": "2026-10-14",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 139250.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_02.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_01.pdf",
+      "total_billed": "scan_02.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 5436.9
+  },
+  "CLM017": {
+    "claim_id": "CLM017",
+    "policy_number": "STH2402775",
+    "decision": "approve",
+    "payable_amount": 131400,
+    "total_billed": 133450.0,
+    "policy_clauses": [
+      "5.1"
+    ],
+    "reason": "Payable as per policy",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 133450.0,
+        "deduction": 2050.0,
+        "after_amount": 131400.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Prakash Saxena",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-10-31",
+      "discharge_date": "2026-11-03",
+      "diagnosis": "Fracture of radius (S52.5)",
+      "total_billed": 133450.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "IMG_6735.jpg",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 10068.6
+  },
+  "CLM018": {
+    "claim_id": "CLM018",
+    "policy_number": "STH2400814",
+    "decision": "partial",
+    "payable_amount": 24000,
+    "total_billed": 110300.0,
+    "policy_clauses": [
+      "4.3",
+      "5.1",
+      "6.1"
+    ],
+    "reason": "Cataract sub-limit INR 30,000 (clause 4.3); Co-pay 20% (clause 6.1)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 110300.0,
+        "deduction": 400.0,
+        "after_amount": 109900.0,
+        "note": ""
+      },
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 30,000)",
+        "before_amount": 109900.0,
+        "deduction": 79900.0,
+        "after_amount": 30000.0,
+        "note": ""
+      },
+      {
+        "clause": "6.1",
+        "label": "Co-payment (20%)",
+        "before_amount": 30000.0,
+        "deduction": 6000.0,
+        "after_amount": 24000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Lalitha Joshi",
+      "hospital_name": "Lotus Eye Centre",
+      "admission_date": "2026-11-19",
+      "discharge_date": "2026-11-20",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 110300.0
+    },
+    "field_sources": {
+      "patient_name": "scan_01.pdf",
+      "hospital_name": "scan_01.pdf",
+      "policy_number": "scan_01.pdf",
+      "admission_date": "scan_01.pdf",
+      "discharge_date": "scan_01.pdf",
+      "diagnosis": "scan_04.pdf",
+      "total_billed": "scan_01.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 3013.6
+  },
+  "CLM019": {
+    "claim_id": "CLM019",
+    "policy_number": "STH2401591",
+    "decision": "partial",
+    "payable_amount": 33522,
+    "total_billed": 45150.0,
+    "policy_clauses": [
+      "4.1",
+      "4.2",
+      "5.1"
+    ],
+    "reason": "Proportionate deduction at 55.6% applied (clauses 4.1, 4.2)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 45150.0,
+        "deduction": 250.0,
+        "after_amount": 44900.0,
+        "note": ""
+      },
+      {
+        "clause": "4.1",
+        "label": "NORMAL Room Rent Cap (INR 6,000/day)",
+        "before_amount": 44900.0,
+        "deduction": 9600.0,
+        "after_amount": 35300.0,
+        "note": "Actual INR 10,800/day x 2d"
+      },
+      {
+        "clause": "4.2",
+        "label": "Proportionate Deduction",
+        "before_amount": 35300.0,
+        "deduction": 1777.78,
+        "after_amount": 33522.22,
+        "note": "Ratio 0.5556 applied to nursing/doctor/surgeon/anaesthetist/OT"
+      }
+    ],
+    "fields": {
+      "patient_name": "Anita Joshi",
+      "hospital_name": "Sunrise Multispeciality Hospital",
+      "admission_date": "2026-11-15",
+      "discharge_date": "2026-11-17",
+      "diagnosis": "Pneumonia (J18.9)",
+      "total_billed": 45150.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_4928.jpg",
+      "hospital_name": "IMG_4928.jpg",
+      "policy_number": "IMG_8427.jpg",
+      "admission_date": "scan_03.pdf",
+      "discharge_date": "scan_03.pdf",
+      "diagnosis": "IMG_5247.jpg",
+      "total_billed": "scan_03.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 1,
+    "processing_ms": 3548.4
+  },
+  "CLM020": {
+    "claim_id": "CLM020",
+    "policy_number": "STH2401443",
+    "decision": "partial",
+    "payable_amount": 35000,
+    "total_billed": 97000.0,
+    "policy_clauses": [
+      "4.3",
+      "5.1"
+    ],
+    "reason": "Cataract sub-limit INR 35,000 (clause 4.3)",
+    "rules_version": "v1",
+    "claim_type": "inpatient",
+    "network": null,
+    "fraud_flags": [],
+    "calculation_trace": [
+      {
+        "clause": "5.1",
+        "label": "Non-Payable Items",
+        "before_amount": 97000.0,
+        "deduction": 400.0,
+        "after_amount": 96600.0,
+        "note": ""
+      },
+      {
+        "clause": "4.3",
+        "label": "Cataract Sub-Limit (INR 35,000)",
+        "before_amount": 96600.0,
+        "deduction": 61600.0,
+        "after_amount": 35000.0,
+        "note": ""
+      }
+    ],
+    "fields": {
+      "patient_name": "Naveen Das",
+      "hospital_name": "Apollo Lite Clinic",
+      "admission_date": "2026-11-02",
+      "discharge_date": "2026-11-03",
+      "diagnosis": "Cataract (H25.9)",
+      "total_billed": 97000.0
+    },
+    "field_sources": {
+      "patient_name": "IMG_5516.jpg",
+      "hospital_name": "IMG_5516.jpg",
+      "policy_number": "IMG_3523.jpg",
+      "admission_date": "scan_04.pdf",
+      "discharge_date": "scan_04.pdf",
+      "diagnosis": "scan_04.pdf",
+      "total_billed": "scan_05.pdf"
+    },
+    "doc_types": [
+      "discharge_summary",
+      "final_bill"
+    ],
+    "duplicate_page_count": 0,
+    "processing_ms": 3471.8
+  }
+}

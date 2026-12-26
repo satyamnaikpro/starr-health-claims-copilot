@@ -139,14 +139,22 @@ def extract_claim_entities(claim_id: str, pages: list[PageDocument]) -> Extracte
         "diagnosis": r"(?:diagnosis|primary\s*diagnosis)\s*[:\-]\s*([A-Za-z][A-Za-z0-9 ,/().\-]{1,60})",
     }
     for field_name, pattern in patterns.items():
-        for m in re.finditer(pattern, combined, re.IGNORECASE):
-            val = m.group(1).strip().splitlines()[0].strip()
-            if _is_placeholder(val):
+        found = False
+        for page in active_pages:
+            if not page.raw_text:
                 continue
-            if field_name in {"admission_date", "discharge_date"}:
-                val = _parse_date(val) or val
-            setattr(data, field_name, val)
-            break
+            for m in re.finditer(pattern, page.raw_text, re.IGNORECASE):
+                val = m.group(1).strip().splitlines()[0].strip()
+                if _is_placeholder(val):
+                    continue
+                if field_name in {"admission_date", "discharge_date"}:
+                    val = _parse_date(val) or val
+                setattr(data, field_name, val)
+                data.field_sources[field_name] = page.source_file
+                found = True
+                break
+            if found:
+                break
 
     if re.search(r"\b(accident|road traffic|rta|trauma|fracture from fall)\b", combined, re.IGNORECASE):
         data.is_accident = True
@@ -154,13 +162,15 @@ def extract_claim_entities(claim_id: str, pages: list[PageDocument]) -> Extracte
     if re.search(r"\bicu\b", combined, re.IGNORECASE):
         data.room_type = "icu"
 
-    total_match = re.search(
-        r"(?:total\s*billed|bill\s*total|grand\s*total|final\s*total|net\s*total|(?<!sub)\btotal)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d{1,2})?)",
-        combined,
-        re.IGNORECASE,
-    )
-    if total_match:
-        data.stated_total_billed = _parse_amount(total_match.group(1))
+    total_pat = r"(?:total\s*billed|bill\s*total|grand\s*total|final\s*total|net\s*total|(?<!sub)\btotal)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d{1,2})?)"
+    for page in active_pages:
+        if not page.raw_text:
+            continue
+        tm = re.search(total_pat, page.raw_text, re.IGNORECASE)
+        if tm:
+            data.stated_total_billed = _parse_amount(tm.group(1))
+            data.field_sources["total_billed"] = page.source_file
+            break
 
     rent_match = re.search(
         r"(?:room\s*rent|icu\s*rent)\s*(?:per\s*day|/day)?\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d{1,2})?)\s*(?:(?:/|\s*per\s*)\s*day)?",
