@@ -1,0 +1,8 @@
+# Core runtime uses Python 3.11+ stdlib only (zero mandatory dependencies).
+# Uncomment optional packages below when enabling live PDF splitting, image
+# preprocessing, or Vision/LLM API calls:
+#
+# pypdf>=4.0.0
+# pillow>=10.0.0
+# google-genai>=1.0.0
+# psycopg[binary]>=3.2.0

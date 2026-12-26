@@ -1,0 +1,69 @@
+[
+  {
+    "case_id": "M7-01",
+    "description": "v1 cut-off control (2026-12-31): same-day cataract, non-network -> v1 applies Cl. 4.1/4.2 and NO non-network co-pay",
+    "member": {"policy_number": "STH-M7-01", "plan_name": "Starr Smart Health", "age": 50, "sum_insured": 500000, "first_policy_start_date": "2020-01-01"},
+    "claim": {
+      "admission_date": "2026-12-31", "discharge_date": "2026-12-31", "diagnosis": "Cataract",
+      "room_type": "normal", "room_rent_per_day": 10000, "days": 1, "network": false,
+      "line_items": [{"description": "Room Rent", "category": "room_rent", "amount": 10000}, {"description": "Surgeon Fee", "category": "surgeon_fee", "amount": 30000}]
+    },
+    "expected": {"rules_version": "v1", "claim_type": "daycare", "payable_amount": 20000, "clauses": ["4.1", "4.2"]}
+  },
+  {
+    "case_id": "M7-02",
+    "description": "v2 day-care (2027-01-01, same-day): dialysis bypasses Cl. 4.1/4.2, deducts Cl. 5.1 non-payables only",
+    "member": {"policy_number": "STH-M7-02", "plan_name": "Starr Family Floater", "age": 45, "sum_insured": 500000, "first_policy_start_date": "2021-01-01"},
+    "claim": {
+      "admission_date": "2027-01-01", "discharge_date": "2027-01-01", "diagnosis": "Dialysis",
+      "room_type": "normal", "room_rent_per_day": 12000, "days": 1, "network": true,
+      "line_items": [{"description": "Room Rent", "category": "room_rent", "amount": 12000}, {"description": "Doctor Fee", "category": "doctor_fee", "amount": 18000}, {"description": "Toiletries", "category": "non_payable", "amount": 500}]
+    },
+    "expected": {"rules_version": "v2", "claim_type": "daycare", "payable_amount": 30000, "clauses": ["5.1"]}
+  },
+  {
+    "case_id": "M7-03",
+    "description": "v2 day-care via discharge summary keyword ('day-care'): bypasses Cl. 4.1/4.2, applies cataract sub-limit 40k",
+    "member": {"policy_number": "STH-M7-03", "plan_name": "Starr Smart Health", "age": 55, "sum_insured": 500000, "first_policy_start_date": "2020-01-01"},
+    "claim": {
+      "admission_date": "2027-01-03", "discharge_date": "2027-01-04", "diagnosis": "Cataract",
+      "discharge_summary": "Routine day-care procedure completed under 24 hours.",
+      "room_type": "normal", "room_rent_per_day": 10000, "days": 1, "network": true,
+      "line_items": [{"description": "Room Rent", "category": "room_rent", "amount": 10000}, {"description": "Surgeon Fee", "category": "surgeon_fee", "amount": 45000}]
+    },
+    "expected": {"rules_version": "v2", "claim_type": "daycare", "payable_amount": 40000, "clauses": ["4.3"]}
+  },
+  {
+    "case_id": "M7-04",
+    "description": "v2 non-network inpatient (Family Floater, 0% plan + 15% non-network = 15%)",
+    "member": {"policy_number": "STH-M7-04", "plan_name": "Starr Family Floater", "age": 38, "sum_insured": 500000, "first_policy_start_date": "2021-01-01"},
+    "claim": {
+      "admission_date": "2027-01-05", "discharge_date": "2027-01-07", "diagnosis": "Pneumonia",
+      "room_type": "normal", "room_rent_per_day": 5000, "days": 2, "network": false,
+      "line_items": [{"description": "Room Rent", "category": "room_rent", "amount": 10000}, {"description": "Pharmacy", "category": "pharmacy", "amount": 30000}]
+    },
+    "expected": {"rules_version": "v2", "claim_type": "inpatient", "payable_amount": 34000, "clauses": ["6.1"]}
+  },
+  {
+    "case_id": "M7-05",
+    "description": "v2 non-network inpatient (Smart Health age 65: 10% + 15% = 25% co-pay)",
+    "member": {"policy_number": "STH-M7-05", "plan_name": "Starr Smart Health", "age": 65, "sum_insured": 500000, "first_policy_start_date": "2020-01-01"},
+    "claim": {
+      "admission_date": "2027-01-08", "discharge_date": "2027-01-10", "diagnosis": "Dengue fever",
+      "room_type": "normal", "room_rent_per_day": 5000, "days": 2, "network": false,
+      "line_items": [{"description": "Room Rent", "category": "room_rent", "amount": 10000}, {"description": "Pharmacy", "category": "pharmacy", "amount": 30000}]
+    },
+    "expected": {"rules_version": "v2", "claim_type": "inpatient", "payable_amount": 30000, "clauses": ["6.1"]}
+  },
+  {
+    "case_id": "M7-06",
+    "description": "v2 BOTH day-care + non-network (Senior Care: 20% + 15% = 35% -> capped at 30%, 50,000 -> 35,000)",
+    "member": {"policy_number": "STH-M7-06", "plan_name": "Starr Senior Care", "age": 69, "sum_insured": 500000, "first_policy_start_date": "2020-01-01"},
+    "claim": {
+      "admission_date": "2027-01-12", "discharge_date": "2027-01-12", "diagnosis": "Chemotherapy",
+      "room_type": "normal", "room_rent_per_day": 12000, "days": 1, "network": false,
+      "line_items": [{"description": "Room Rent", "category": "room_rent", "amount": 12000}, {"description": "Surgeon/Doctor", "category": "doctor_fee", "amount": 38000}]
+    },
+    "expected": {"rules_version": "v2", "claim_type": "daycare", "payable_amount": 35000, "clauses": ["6.1"]}
+  }
+]

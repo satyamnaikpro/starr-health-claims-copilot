@@ -1,0 +1,704 @@
+"""Zero-dependency HTTP API & Officer Workbench server (incognito-ready).
+
+Exact Official Test Hook Contract (gated by `ENABLE_EVAL_HOOK=true`):
+- `POST /api/eval/claims`
+    Accepts `{"claim_id", "policy_number", "files": ["<url>", ...], "network": true|false}`.
+    Downloads files, queues the claim asynchronously, and returns `{"status_url": "..."}`.
+- `GET /api/eval/claims/{claim_id}`
+    Returns `{"status": "queued|processing|ready|failed", "result": {"decision", "payable_amount",
+    "claim_type": "inpatient|daycare", "fields": {"patient_name", "admission_date",
+    "discharge_date", "diagnosis", "total_billed"}, "fraud_flags": [...]}}`.
+
+Also exposes Officer Workbench UI (`/`), signed HttpOnly session auth,
+claims queue, officer overrides, network status re-adjudication, and audit chain check.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import threading
+import time
+import urllib.request
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from src.adapters.claims_loader import load_claims_index
+from src.adapters.soap import MemberProfile, SOAPClient
+from src.config import REPO_ROOT, AppConfig, SOAPConfig, load_dotenv
+from src.ingestion import GeminiVisionOCRProvider, IngestionQueue, LocalTextOCRProvider
+from src.ingestion.models import BillLineItem, ExtractedClaimData, PageDocument
+from src.pipeline import ClaimsCopilotPipeline
+from src.reasoning.audit_log import ImmutableAuditLog
+
+SESSION_COOKIE = "starr_session"
+SESSION_TTL_SECONDS = 8 * 3600
+UI_HTML_PATH = REPO_ROOT / "src" / "ui" / "index.html"
+_FILE_CONTENT_TYPES: dict[str, str] = {
+    ".pdf": "application/pdf",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".txt": "text/plain; charset=utf-8",
+}
+
+
+def _sign_session(username: str, secret: str) -> str:
+    payload = json.dumps({"u": username, "exp": int(time.time()) + SESSION_TTL_SECONDS}, separators=(",", ":"))
+    b64 = base64.urlsafe_b64encode(payload.encode("utf-8")).decode("ascii").rstrip("=")
+    sig = hmac.new(secret.encode("utf-8"), b64.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{b64}.{sig}"
+
+
+def _verify_session(token: str | None, secret: str) -> str | None:
+    if not token or "." not in token:
+        return None
+    b64, sig = token.split(".", 1)
+    expected = hmac.new(secret.encode("utf-8"), b64.encode("ascii"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, expected):
+        return None
+    padded = b64 + "=" * (-len(b64) % 4)
+    try:
+        data = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if int(data.get("exp", 0)) < int(time.time()):
+        return None
+    return str(data.get("u", "")) or None
+
+
+def _parse_network(val: Any) -> bool | None:
+    if val is True or (isinstance(val, str) and val.strip().lower() == "true"):
+        return True
+    if val is False or (isinstance(val, str) and val.strip().lower() == "false"):
+        return False
+    return None
+
+
+def _download_eval_files(claim_id: str, file_refs: list[str], dest_root: Path) -> list[Path]:
+    claim_dir = dest_root / claim_id
+    claim_dir.mkdir(parents=True, exist_ok=True)
+    paths: list[Path] = []
+    for idx, ref in enumerate(file_refs, start=1):
+        ref_str = str(ref).strip()
+        if not ref_str:
+            continue
+        if ref_str.startswith(("http://", "https://")):
+            fname = Path(urlparse(ref_str).path).name or f"file_{idx}.bin"
+            out_path = claim_dir / fname
+            req = urllib.request.Request(ref_str, headers={"User-Agent": "StarrClaimsCopilot/1.0"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                out_path.write_bytes(resp.read())
+            paths.append(out_path)
+        else:
+            local_path = Path(ref_str)
+            if local_path.exists():
+                paths.append(local_path)
+    return paths
+
+
+def _claim_from_eval_payload(body: dict[str, Any]) -> tuple[ExtractedClaimData, MemberProfile | None]:
+    claim_id = str(body.get("claim_id") or f"EVAL-{uuid.uuid4().hex[:8].upper()}")
+    raw_items = body.get("line_items") or []
+    line_items = [
+        BillLineItem(
+            description=str(it.get("description", "Item")),
+            category=str(it.get("category", "other")),
+            amount=float(it.get("amount", 0.0)),
+        )
+        for it in raw_items
+    ]
+    computed_total = round(sum(i.amount for i in line_items), 2)
+    stated_total = body.get("stated_total_billed", body.get("total_billed"))
+    stated_total_f = float(stated_total) if stated_total is not None else (computed_total if line_items else None)
+
+    pages: list[PageDocument] = []
+    ds_text = str(body.get("discharge_summary", "") or "")
+    if ds_text:
+        pages.append(
+            PageDocument(
+                page_id=f"{claim_id}:ds:p1",
+                source_file="discharge_summary",
+                page_number=1,
+                file_type="text",
+                raw_bytes_hash=hashlib.sha256(ds_text.encode("utf-8")).hexdigest(),
+                raw_text=ds_text,
+                doc_type="discharge_summary",
+            )
+        )
+
+    claim = ExtractedClaimData(
+        claim_id=claim_id,
+        patient_name=body.get("patient_name"),
+        hospital_name=body.get("hospital_name"),
+        policy_number=body.get("policy_number"),
+        admission_date=body.get("admission_date"),
+        discharge_date=body.get("discharge_date"),
+        diagnosis=body.get("diagnosis"),
+        is_accident=bool(body.get("is_accident", False)),
+        room_type=str(body.get("room_type", "normal")),
+        room_rent_per_day=float(body["room_rent_per_day"]) if body.get("room_rent_per_day") is not None else None,
+        days=int(body["days"]) if body.get("days") is not None else None,
+        claim_type=body.get("claim_type"),
+        network=_parse_network(body.get("network")),
+        line_items=line_items,
+        stated_total_billed=stated_total_f,
+        computed_line_items_total=computed_total,
+        pages=pages,
+    )
+
+    member: MemberProfile | None = None
+    raw_member = body.get("member")
+    if isinstance(raw_member, dict) and raw_member.get("plan_name"):
+        member = MemberProfile(
+            policy_number=str(raw_member.get("policy_number") or claim.policy_number or ""),
+            plan_name=str(raw_member["plan_name"]),
+            age=int(raw_member.get("age", 40)),
+            sum_insured=float(raw_member.get("sum_insured", 500000.0)),
+            first_policy_start_date=str(raw_member.get("first_policy_start_date", "2020-01-01")),
+            fetched_at=time.time(),
+            source="eval_payload",
+        )
+    return claim, member
+
+
+def _format_eval_hook_result(claim: ExtractedClaimData, res_dict: dict[str, Any]) -> dict[str, Any]:
+    """Build the EXACT official test hook `result` schema."""
+    return {
+        "decision": res_dict["decision"],
+        "payable_amount": res_dict["payable_amount"],
+        "claim_type": res_dict.get("claim_type", "inpatient"),
+        "fields": {
+            "patient_name": claim.patient_name,
+            "admission_date": claim.admission_date,
+            "discharge_date": claim.discharge_date,
+            "diagnosis": claim.diagnosis,
+            "total_billed": res_dict.get("total_billed", 0.0),
+        },
+        "fraud_flags": list(res_dict.get("fraud_flags", [])),
+    }
+
+
+class WorkbenchApp:
+    """In-process state container for the Officer Workbench API and async eval hook."""
+
+    def __init__(
+        self,
+        audit_log_path: Path | None = None,
+        admin_user: str | None = None,
+        admin_password: str | None = None,
+        session_secret: str | None = None,
+        soap_client: SOAPClient | None = None,
+        enable_eval_hook: bool | None = None,
+        eval_uploads_dir: Path | None = None,
+    ) -> None:
+        load_dotenv()
+        self.audit_log = ImmutableAuditLog(
+            audit_log_path or Path(os.getenv("AUDIT_LOG_PATH", str(REPO_ROOT / "data" / "audit_log.jsonl")))
+        )
+        self.admin_user = admin_user if admin_user is not None else os.getenv("WORKBENCH_ADMIN_USER", "officer@starrhealth.local")
+        self.admin_password = admin_password if admin_password is not None else os.getenv("WORKBENCH_ADMIN_PASSWORD", "")
+        self.session_secret = session_secret or os.getenv("SESSION_SECRET") or secrets.token_hex(32)
+        if enable_eval_hook is None:
+            self.enable_eval_hook = os.getenv("ENABLE_EVAL_HOOK", "false").strip().lower() in {"1", "true", "yes"}
+        else:
+            self.enable_eval_hook = enable_eval_hook
+        app_cfg = AppConfig.from_env()
+        self.claims_dir = app_cfg.claims_dir
+        self.eval_uploads_dir = eval_uploads_dir or (REPO_ROOT / "data" / "eval_uploads")
+        self.claims_index = load_claims_index(app_cfg.claims_index_path)
+        self.soap_client = soap_client or SOAPClient(SOAPConfig.from_env())
+        self.pipeline = ClaimsCopilotPipeline(soap_client=self.soap_client, audit_log=self.audit_log)
+        gem = GeminiVisionOCRProvider(cache_dir=app_cfg.ocr_cache_dir)
+        ocr_provider = gem if (gem.api_key and "PASTE_" not in gem.api_key) else LocalTextOCRProvider()
+        self._ingestion_queue = IngestionQueue(ocr_provider=ocr_provider)
+        self._eval_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="eval-hook")
+        self._eval_lock = threading.Lock()
+        self._eval_jobs: dict[str, dict[str, Any]] = {}
+        self._eval_claims: dict[str, tuple[ExtractedClaimData, MemberProfile | None, dict[str, Any]]] = {}
+
+    def shutdown(self) -> None:
+        self._eval_executor.shutdown(wait=False)
+        self._ingestion_queue.shutdown(wait=False)
+
+    def enqueue_eval_claim(self, body: dict[str, Any], actor: str = "eval:api") -> str:
+        """Queue an eval claim asynchronously and return its status_url."""
+        claim_id = str(body.get("claim_id") or f"EVAL-{uuid.uuid4().hex[:8].upper()}")
+        body = {**body, "claim_id": claim_id}
+        with self._eval_lock:
+            self._eval_jobs[claim_id] = {
+                "claim_id": claim_id,
+                "status": "queued",
+                "result": None,
+                "error": None,
+            }
+        self._eval_executor.submit(self._run_eval_job, claim_id, body, actor)
+        return f"/api/eval/claims/{claim_id}"
+
+    def _run_eval_job(self, claim_id: str, body: dict[str, Any], actor: str) -> None:
+        with self._eval_lock:
+            self._eval_jobs[claim_id]["status"] = "processing"
+        try:
+            file_refs = body.get("files") or []
+            if file_refs:
+                downloaded = _download_eval_files(claim_id, file_refs, self.eval_uploads_dir)
+                if downloaded:
+                    job = self._ingestion_queue.submit_claim(claim_id, downloaded)
+                    extracted = self._ingestion_queue.wait(job.job_id)
+                    if not extracted.policy_number:
+                        extracted.policy_number = body.get("policy_number")
+                    if extracted.network is None:
+                        extracted.network = _parse_network(body.get("network"))
+                    if body.get("claim_type") and not extracted.claim_type:
+                        extracted.claim_type = body.get("claim_type")
+                    # Preserve optional explicit member payload if supplied alongside files.
+                    _, member = _claim_from_eval_payload(body)
+                    claim = extracted
+                else:
+                    claim, member = _claim_from_eval_payload(body)
+            else:
+                claim, member = _claim_from_eval_payload(body)
+
+            result = self.pipeline.adjudicate(claim, member=member, actor=actor)
+            res_dict = result.to_dict()
+            hook_result = _format_eval_hook_result(claim, res_dict)
+
+            with self._eval_lock:
+                self._eval_claims[claim_id] = (claim, member, res_dict)
+                self._eval_jobs[claim_id] = {
+                    "claim_id": claim_id,
+                    "status": "ready",
+                    "result": hook_result,
+                    "error": None,
+                }
+        except Exception as exc:  # noqa: BLE001
+            with self._eval_lock:
+                self._eval_jobs[claim_id] = {
+                    "claim_id": claim_id,
+                    "status": "failed",
+                    "result": None,
+                    "error": str(exc),
+                }
+
+    def get_eval_status(self, claim_id: str) -> dict[str, Any] | None:
+        with self._eval_lock:
+            job = self._eval_jobs.get(claim_id)
+            if job is None:
+                return None
+            out: dict[str, Any] = {"status": job["status"], "result": job["result"]}
+            if job.get("error"):
+                out["error"] = job["error"]
+            return out
+
+    def list_eval_claims(self) -> list[dict[str, Any]]:
+        with self._eval_lock:
+            return [
+                {"claim_id": cid, "status": job["status"], "result": job["result"]}
+                for cid, job in self._eval_jobs.items()
+            ]
+
+    def update_claim_network(self, claim_id: str, network: bool, actor: str) -> dict[str, Any]:
+        with self._eval_lock:
+            existing = self._eval_claims.get(claim_id)
+        if existing is not None:
+            claim, member, prev_res = existing
+            claim.network = network
+            pinned_version = prev_res.get("rules_version")
+            new_res = self.pipeline.adjudicate(
+                claim, member=member, actor=actor, rules_version=pinned_version
+            )
+            new_dict = new_res.to_dict()
+            with self._eval_lock:
+                self._eval_claims[claim_id] = (claim, member, new_dict)
+                self._eval_jobs[claim_id] = {
+                    "claim_id": claim_id,
+                    "status": "ready",
+                    "result": _format_eval_hook_result(claim, new_dict),
+                    "error": None,
+                }
+            return new_dict
+
+        event = self.audit_log.record(
+            claim_id=claim_id,
+            actor=actor,
+            action="network_status_updated",
+            payload={"network": network},
+        )
+        return {"claim_id": claim_id, "network": network, "audit_id": event.audit_id}
+
+    def build_claims_list(self) -> list[dict[str, Any]]:
+        events = self.audit_log.read_events()
+        latest_by_claim: dict[str, dict[str, Any]] = {}
+        network_by_claim: dict[str, bool | None] = {}
+        for ev in events:
+            cid = ev["claim_id"]
+            latest_by_claim[cid] = ev
+            p = ev.get("payload", {})
+            if "network" in p:
+                network_by_claim[cid] = p["network"]
+
+        items: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
+
+        for entry in self.claims_index:
+            seen_ids.add(entry.claim_id)
+            ev = latest_by_claim.get(entry.claim_id)
+            decision = "pending"
+            payable_amount = None
+            policy_clauses: list[str] = []
+            reason = "Awaiting adjudication run"
+            rules_version = "v1"
+            claim_type = "inpatient"
+            network: bool | None = network_by_claim.get(entry.claim_id)
+            if ev:
+                p = ev.get("payload", {})
+                rules_version = p.get("rules_version", rules_version)
+                claim_type = p.get("claim_type", claim_type)
+                if ev.get("action") == "officer_override":
+                    after = p.get("after", {})
+                    decision = after.get("decision", "query")
+                    payable_amount = after.get("payable_amount")
+                    reason = f"Officer override: {p.get('note', '')}".strip()
+                    policy_clauses = p.get("policy_clauses", [])
+                else:
+                    decision = p.get("decision", "pending")
+                    payable_amount = p.get("payable_amount")
+                    reason = p.get("reason", "")
+                    policy_clauses = p.get("policy_clauses", [])
+
+            avail = entry.local_availability(self.claims_dir)
+            items.append(
+                {
+                    "claim_id": entry.claim_id,
+                    "policy_number": entry.policy_number,
+                    "file_count": len(entry.files),
+                    "files": entry.files,
+                    "downloaded": avail["downloaded"],
+                    "decision": decision,
+                    "payable_amount": payable_amount,
+                    "policy_clauses": policy_clauses,
+                    "reason": reason,
+                    "rules_version": rules_version,
+                    "claim_type": claim_type,
+                    "network": network,
+                    "last_audit_id": ev.get("audit_id") if ev else None,
+                }
+            )
+
+        with self._eval_lock:
+            eval_snapshot = list(self._eval_claims.items())
+        for cid, (claim, _, res) in eval_snapshot:
+            if cid in seen_ids:
+                continue
+            items.append(
+                {
+                    "claim_id": cid,
+                    "policy_number": claim.policy_number or "-",
+                    "file_count": len(claim.pages),
+                    "files": [p.source_file for p in claim.pages],
+                    "downloaded": len(claim.pages),
+                    "decision": res["decision"],
+                    "payable_amount": res["payable_amount"],
+                    "policy_clauses": res["policy_clauses"],
+                    "reason": res["reason"],
+                    "rules_version": res.get("rules_version", "v1"),
+                    "claim_type": res.get("claim_type", "inpatient"),
+                    "network": res.get("network"),
+                    "last_audit_id": res.get("audit_id"),
+                }
+            )
+        return items
+
+    def build_metrics(self) -> dict[str, Any]:
+        claims = self.build_claims_list()
+        counts = {"approve": 0, "partial": 0, "reject": 0, "query": 0, "pending": 0}
+        for c in claims:
+            dec = c["decision"]
+            counts[dec] = counts.get(dec, 0) + 1
+        ok, err = self.audit_log.verify_integrity()
+        return {
+            "total_claims": len(claims),
+            "counts": counts,
+            "audit_integrity_ok": ok,
+            "audit_integrity_error": err,
+        }
+
+
+def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
+    class WorkbenchHandler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+            if os.getenv("WORKBENCH_VERBOSE") == "1":
+                super().log_message(format, *args)
+
+        def _send_json(self, status: int, data: Any, headers: dict[str, str] | None = None) -> None:
+            raw = json.dumps(data).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            if headers:
+                for k, v in headers.items():
+                    self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_html(self, status: int, html: str) -> None:
+            raw = html.encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _read_json(self) -> dict[str, Any]:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0:
+                return {}
+            try:
+                return json.loads(self.rfile.read(length).decode("utf-8"))
+            except ValueError:
+                return {}
+
+        def _current_user(self) -> str | None:
+            raw_cookie = self.headers.get("Cookie", "")
+            if not raw_cookie:
+                return None
+            cookie = SimpleCookie()
+            cookie.load(raw_cookie)
+            morsel = cookie.get(SESSION_COOKIE)
+            return _verify_session(morsel.value if morsel else None, app.session_secret)
+
+        def _require_auth(self) -> str | None:
+            user = self._current_user()
+            if not user:
+                self._send_json(401, {"error": "Authentication required"})
+                return None
+            return user
+
+        def server_claims_dir(self) -> Path:
+            return app.claims_dir
+
+        def do_GET(self) -> None:  # noqa: N802
+            path = urlparse(self.path).path
+
+            if path == "/" or path == "/index.html":
+                if UI_HTML_PATH.exists():
+                    self._send_html(200, UI_HTML_PATH.read_text(encoding="utf-8"))
+                else:
+                    self._send_html(200, "<h1>Starr Health Claims Copilot</h1>")
+                return
+
+            if path == "/api/health":
+                ok, err = app.audit_log.verify_integrity()
+                self._send_json(200, {"status": "ok", "audit_integrity_ok": ok, "audit_error": err})
+                return
+
+            # Official Test Hook: GET /api/eval/claims and GET /api/eval/claims/{claim_id}
+            if path == "/api/eval/claims" or path.startswith("/api/eval/claims/"):
+                if not app.enable_eval_hook:
+                    self._send_json(404, {"error": "Eval hook disabled (set ENABLE_EVAL_HOOK=true)"})
+                    return
+                if path == "/api/eval/claims":
+                    self._send_json(200, {"claims": app.list_eval_claims()})
+                    return
+                cid = path[len("/api/eval/claims/") :].strip("/")
+                status_payload = app.get_eval_status(cid)
+                if not status_payload:
+                    self._send_json(404, {"error": f"Eval claim {cid} not found"})
+                    return
+                self._send_json(200, status_payload)
+                return
+
+            if path == "/api/me":
+                user = self._require_auth()
+                if user:
+                    self._send_json(200, {"user": user})
+                return
+
+            if path == "/api/metrics":
+                if not self._require_auth():
+                    return
+                self._send_json(200, app.build_metrics())
+                return
+
+            if path == "/api/claims":
+                if not self._require_auth():
+                    return
+                self._send_json(200, {"claims": app.build_claims_list()})
+                return
+
+            if path.startswith("/api/claims/"):
+                if not self._require_auth():
+                    return
+                rest = path[len("/api/claims/") :].strip("/")
+                if "/files/" in rest:
+                    claim_id, fname = rest.split("/files/", 1)
+                    safe_claim = Path(claim_id).name
+                    safe_file = Path(fname).name
+                    target = (self.server_claims_dir() / safe_claim / safe_file).resolve()
+                    base_dir = self.server_claims_dir().resolve()
+                    if base_dir not in target.parents or not target.exists() or not target.is_file():
+                        self._send_json(404, {"error": "File not found"})
+                        return
+                    data = target.read_bytes()
+                    ctype = _FILE_CONTENT_TYPES.get(target.suffix.lower(), "application/octet-stream")
+                    self.send_response(200)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Cache-Control", "private, max-age=300")
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+
+                claim_id = rest
+                claims = {c["claim_id"]: c for c in app.build_claims_list()}
+                claim = claims.get(claim_id)
+                if not claim:
+                    self._send_json(404, {"error": f"Claim {claim_id} not found"})
+                    return
+                claim["audit_events"] = app.audit_log.read_events(claim_id)
+                self._send_json(200, claim)
+                return
+
+            if path == "/api/audit":
+                if not self._require_auth():
+                    return
+                ok, err = app.audit_log.verify_integrity()
+                self._send_json(
+                    200,
+                    {"integrity_ok": ok, "integrity_error": err, "events": app.audit_log.read_events()},
+                )
+                return
+
+            self._send_json(404, {"error": "Not found"})
+
+        def do_POST(self) -> None:  # noqa: N802
+            path = urlparse(self.path).path
+
+            # Official Test Hook: POST /api/eval/claims -> {"status_url": "..."}
+            if path == "/api/eval/claims":
+                if not app.enable_eval_hook:
+                    self._send_json(404, {"error": "Eval hook disabled (set ENABLE_EVAL_HOOK=true)"})
+                    return
+                body = self._read_json()
+                status_url = app.enqueue_eval_claim(body)
+                self._send_json(202, {"status_url": status_url})
+                return
+
+            if path == "/api/login":
+                body = self._read_json()
+                user = str(body.get("username", "")).strip()
+                pwd = str(body.get("password", ""))
+                if not app.admin_password:
+                    self._send_json(503, {"error": "WORKBENCH_ADMIN_PASSWORD is not configured on server"})
+                    return
+                if hmac.compare_digest(user, app.admin_user) and hmac.compare_digest(pwd, app.admin_password):
+                    tok = _sign_session(user, app.session_secret)
+                    self._send_json(
+                        200,
+                        {"user": user},
+                        headers={
+                            "Set-Cookie": f"{SESSION_COOKIE}={tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_TTL_SECONDS}"
+                        },
+                    )
+                else:
+                    self._send_json(401, {"error": "Invalid credentials"})
+                return
+
+            if path == "/api/logout":
+                self._send_json(
+                    200,
+                    {"ok": True},
+                    headers={"Set-Cookie": f"{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"},
+                )
+                return
+
+            if path.startswith("/api/claims/") and path.endswith("/network"):
+                actor = self._require_auth()
+                if not actor:
+                    return
+                claim_id = path[len("/api/claims/") : -len("/network")].strip("/")
+                body = self._read_json()
+                parsed = _parse_network(body.get("network"))
+                if parsed is None:
+                    self._send_json(400, {"error": "network must be boolean true or false"})
+                    return
+                res = app.update_claim_network(claim_id, parsed, actor=actor)
+                self._send_json(200, res)
+                return
+
+            if path.startswith("/api/claims/") and path.endswith("/override"):
+                actor = self._require_auth()
+                if not actor:
+                    return
+                claim_id = path[len("/api/claims/") : -len("/override")].strip("/")
+                body = self._read_json()
+                decision = str(body.get("decision", "")).strip().lower()
+                if decision not in {"approve", "partial", "reject", "query"}:
+                    self._send_json(400, {"error": "decision must be approve, partial, reject, or query"})
+                    return
+                try:
+                    payable = float(body.get("payable_amount", 0))
+                except (TypeError, ValueError):
+                    self._send_json(400, {"error": "payable_amount must be numeric"})
+                    return
+                clauses = [c.strip() for c in body.get("policy_clauses", []) if str(c).strip()]
+                note = str(body.get("note", "")).strip()
+
+                existing = {c["claim_id"]: c for c in app.build_claims_list()}.get(claim_id)
+                if not existing:
+                    self._send_json(404, {"error": f"Claim {claim_id} not found"})
+                    return
+
+                event = app.audit_log.record(
+                    claim_id=claim_id,
+                    actor=actor,
+                    action="officer_override",
+                    payload={
+                        "before": {
+                            "decision": existing["decision"],
+                            "payable_amount": existing["payable_amount"],
+                        },
+                        "after": {"decision": decision, "payable_amount": payable},
+                        "policy_clauses": sorted(set(clauses)),
+                        "rules_version": existing.get("rules_version", "v1"),
+                        "claim_type": existing.get("claim_type", "inpatient"),
+                        "network": existing.get("network"),
+                        "note": note,
+                    },
+                )
+                self._send_json(200, {"audit_event": event.to_dict()})
+                return
+
+            self._send_json(404, {"error": "Not found"})
+
+    return WorkbenchHandler
+
+
+def start_workbench_server(
+    host: str = "127.0.0.1",
+    port: int = 3000,
+    app: WorkbenchApp | None = None,
+) -> ThreadingHTTPServer:
+    instance = app or WorkbenchApp()
+    return ThreadingHTTPServer((host, port), make_workbench_handler(instance))
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "3000"))
+    server = start_workbench_server(port=port)
+    print(f"Starr Health Claims Copilot Workbench running on http://127.0.0.1:{port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.shutdown()

@@ -1,0 +1,28 @@
+services:
+  starr-copilot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: starr-health-claims-copilot
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      DATA_RESIDENCY_REGION: ap-south-1
+      CLAIMS_DIR: /app/data/claims
+      POLICIES_DIR: /app/data/policies
+      CLAIMS_INDEX_PATH: /app/data/claims_index.json
+      GOLD_SET_PATH: /app/data/gold_set_20.json
+      OCR_CACHE_DIR: /app/data/ocr_cache
+      AUDIT_LOG_PATH: /app/data/audit_log.jsonl
+      SOAP_CACHE_PATH: /app/data/soap_cache.json
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

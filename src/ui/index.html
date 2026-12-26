@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Starr Health Claims Copilot — Officer Workbench</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111a2e; --surface-2: #17233d; --border: #253453;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+      --approve: #22c55e; --partial: #f59e0b; --reject: #ef4444; --query: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .login-box { max-width: 400px; margin: 90px auto; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 14px; }
+    button { background: var(--accent); color: #0b1120; border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi .num { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    tr:hover { background: var(--surface-2); cursor: pointer; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .badge.approve { background: rgba(34,197,94,.18); color: #4ade80; }
+    .badge.partial { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .badge.reject { background: rgba(239,68,68,.18); color: #f87171; }
+    .badge.query { background: rgba(168,85,247,.18); color: #c084fc; }
+    .badge.pending { background: rgba(148,163,184,.18); color: #cbd5e1; }
+    .chip { display: inline-block; padding: 2px 7px; margin: 2px 4px 2px 0; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; }
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .error { color: #f87171; font-size: 13px; margin-top: 8px; }
+    .audit-item { padding: 8px; border-left: 2px solid var(--accent); background: var(--surface-2); margin-bottom: 8px; font-size: 12px; border-radius: 4px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Starr Health Claims Copilot</h1>
+    <div id="userBar" class="hidden">
+      <span id="userLabel" style="font-size:13px;color:var(--muted);margin-right:10px;"></span>
+      <button class="secondary" onclick="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <div id="loginView" class="container">
+    <div class="card login-box">
+      <h2 style="margin-top:0;">Officer Sign In</h2>
+      <p style="font-size:13px;color:var(--muted);">Session uses secure HttpOnly cookies (incognito-ready).</p>
+      <label>Username</label>
+      <input id="loginUser" type="text" placeholder="officer@starrhealth.local" />
+      <label>Password</label>
+      <input id="loginPass" type="password" placeholder="Enter password" />
+      <div style="margin-top:14px;"><button style="width:100%;" onclick="login()">Sign in</button></div>
+      <div id="loginError" class="error"></div>
+    </div>
+  </div>
+
+  <div id="appView" class="container hidden">
+    <div class="kpis">
+      <div class="card kpi"><div class="lbl">Total Claims</div><div class="num" id="kpiTotal">0</div></div>
+      <div class="card kpi"><div class="lbl">Approve</div><div class="num" id="kpiApprove" style="color:var(--approve)">0</div></div>
+      <div class="card kpi"><div class="lbl">Partial</div><div class="num" id="kpiPartial" style="color:var(--partial)">0</div></div>
+      <div class="card kpi"><div class="lbl">Query (Cl. 7.4)</div><div class="num" id="kpiQuery" style="color:var(--query)">0</div></div>
+      <div class="card kpi"><div class="lbl">Reject</div><div class="num" id="kpiReject" style="color:var(--reject)">0</div></div>
+      <div class="card kpi"><div class="lbl">Audit Chain</div><div class="num" id="kpiAudit" style="font-size:16px;">-</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="filters">
+          <input id="searchBox" placeholder="Search claim ID or policy..." oninput="renderTable()" style="max-width:240px;" />
+          <select id="statusFilter" onchange="renderTable()" style="max-width:150px;">
+            <option value="">All decisions</option>
+            <option value="approve">Approve</option>
+            <option value="partial">Partial</option>
+            <option value="query">Query</option>
+            <option value="reject">Reject</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
+        <div style="max-height:540px;overflow:auto;">
+          <table>
+            <thead><tr><th>Claim</th><th>Policy</th><th>Files</th><th>Decision</th><th>Payable</th></tr></thead>
+            <tbody id="claimsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="detailPane">
+        <div style="color:var(--muted);font-size:14px;">Select a claim from the queue to inspect documents, clause citations, audit trail, or submit an officer override.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allClaims = [];
+    let activeClaimId = null;
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    async function checkSession() {
+      const r = await api("/api/me");
+      if (r.ok) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        document.getElementById("userBar").classList.remove("hidden");
+        document.getElementById("userLabel").textContent = r.data.user;
+        await refresh();
+      } else {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("userBar").classList.add("hidden");
+      }
+    }
+
+    async function login() {
+      document.getElementById("loginError").textContent = "";
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const r = await api("/api/login", { method: "POST", body: JSON.stringify({ username, password }) });
+      if (!r.ok) {
+        document.getElementById("loginError").textContent = r.data.error || "Sign-in failed";
+        return;
+      }
+      await checkSession();
+    }
+
+    async function logout() {
+      await api("/api/logout", { method: "POST" });
+      await checkSession();
+    }
+
+    async function refresh() {
+      const [m, c] = await Promise.all([api("/api/metrics"), api("/api/claims")]);
+      if (m.ok) {
+        document.getElementById("kpiTotal").textContent = m.data.total_claims;
+        document.getElementById("kpiApprove").textContent = m.data.counts.approve || 0;
+        document.getElementById("kpiPartial").textContent = m.data.counts.partial || 0;
+        document.getElementById("kpiQuery").textContent = m.data.counts.query || 0;
+        document.getElementById("kpiReject").textContent = m.data.counts.reject || 0;
+        document.getElementById("kpiAudit").textContent = m.data.audit_integrity_ok ? "VERIFIED" : "BROKEN";
+        document.getElementById("kpiAudit").style.color = m.data.audit_integrity_ok ? "var(--approve)" : "var(--reject)";
+      }
+      if (c.ok) {
+        allClaims = c.data.claims || [];
+        renderTable();
+      }
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const filtered = allClaims.filter(c =>
+        (!st || c.decision === st) &&
+        (!q || c.claim_id.toLowerCase().includes(q) || c.policy_number.toLowerCase().includes(q))
+      );
+      document.getElementById("claimsBody").innerHTML = filtered.map(c => `
+        <tr onclick="selectClaim('${c.claim_id}')">
+          <td><strong>${c.claim_id}</strong></td>
+          <td>${c.policy_number}</td>
+          <td>${c.downloaded}/${c.file_count}</td>
+          <td><span class="badge ${c.decision}">${c.decision}</span></td>
+          <td>${c.payable_amount != null ? "INR " + Number(c.payable_amount).toLocaleString() : "-"}</td>
+        </tr>`).join("");
+    }
+
+    async function selectClaim(id) {
+      activeClaimId = id;
+      const r = await api("/api/claims/" + encodeURIComponent(id));
+      if (!r.ok) return;
+      const c = r.data;
+      const clauses = (c.policy_clauses || []).map(cl => `<span class="chip">Cl. ${cl}</span>`).join("") || "<span style='color:var(--muted)'>None</span>";
+      const files = (c.files || []).map(f => {
+        const href = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(f)}`;
+        return `<a class="chip" href="${href}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">${f}</a>`;
+      }).join("");
+      const imgThumbs = (c.files || []).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).slice(0, 4).map(f => {
+        const src = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(f)}`;
+        return `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${f}" style="width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--border);margin-right:6px;" /></a>`;
+      }).join("");
+      const events = (c.audit_events || []).map(ev => `
+        <div class="audit-item">
+          <strong>${ev.action}</strong> by ${ev.actor}<br/>
+          <span style="color:var(--muted)">${ev.timestamp} · ${ev.audit_id}</span>
+        </div>`).join("") || "<div style='color:var(--muted);font-size:12px;'>No audit events yet.</div>";
+
+      const netLabel = c.network === true ? "Network" : (c.network === false ? "Non-Network" : "Unknown");
+      const netColor = c.network === true ? "#4ade80" : (c.network === false ? "#f87171" : "#fbbf24");
+
+      document.getElementById("detailPane").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;">${c.claim_id}</h3>
+          <div>
+            <span class="chip">Rules ${c.rules_version || "v1"}</span>
+            <span class="chip">${c.claim_type || "inpatient"}</span>
+            <span class="badge ${c.decision}">${c.decision}</span>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin:6px 0 12px;">
+          Policy: <strong>${c.policy_number}</strong> ·
+          Payable: <strong>${c.payable_amount != null ? "INR " + Number(c.payable_amount).toLocaleString() : "Pending"}</strong> ·
+          Hospital: <strong style="color:${netColor}">${netLabel}</strong>
+        </p>
+        <div style="font-size:13px;margin-bottom:10px;"><strong>Reason:</strong> ${c.reason || "-"}</div>
+        <div style="margin-bottom:10px;"><strong style="font-size:12px;">Cited Clauses:</strong><br/>${clauses}</div>
+        <div style="margin-bottom:14px;"><strong style="font-size:12px;">Claim Files (${c.file_count}):</strong><br/>${files}${imgThumbs ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;">${imgThumbs}</div>` : ""}</div>
+        <div style="display:flex;gap:8px;align-items:end;margin-bottom:14px;">
+          <div style="flex:1;">
+            <label style="margin-top:0;">Hospital Network Status (M7 v2 Non-Network Co-Pay)</label>
+            <select id="netSelect">
+              <option value="true" ${c.network === true ? "selected" : ""}>Network Hospital (true — 0% surcharge)</option>
+              <option value="false" ${c.network === false ? "selected" : ""}>Non-Network Hospital (false — +15% co-pay, 30% cap)</option>
+            </select>
+          </div>
+          <button class="secondary" onclick="updateNetwork('${c.claim_id}')">Set Network &amp; Re-run</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <h4 style="margin:0 0 8px;">Officer Override (Immutable Audit Log)</h4>
+        <label>Decision</label>
+        <select id="ovDec">
+          <option value="approve">approve</option>
+          <option value="partial">partial</option>
+          <option value="query">query</option>
+          <option value="reject">reject</option>
+        </select>
+        <label>Payable Amount (INR)</label>
+        <input id="ovPay" type="number" value="${c.payable_amount != null ? c.payable_amount : 0}" />
+        <label>Policy Clauses (comma-separated)</label>
+        <input id="ovClauses" placeholder="e.g. 4.1, 4.2, 5.1" value="${(c.policy_clauses || []).join(", ")}" />
+        <label>Officer Note</label>
+        <textarea id="ovNote" rows="2" placeholder="Justification for override..."></textarea>
+        <div style="margin-top:10px;"><button onclick="submitOverride('${c.claim_id}')">Save Override</button></div>
+        <div id="ovMsg" style="font-size:12px;margin-top:6px;color:var(--approve);"></div>
+        <h4 style="margin:16px 0 8px;">Audit Timeline</h4>
+        ${events}
+      `;
+    }
+
+    async function updateNetwork(id) {
+      const network = document.getElementById("netSelect").value === "true";
+      const r = await api("/api/claims/" + encodeURIComponent(id) + "/network", {
+        method: "POST",
+        body: JSON.stringify({ network }),
+      });
+      if (r.ok) {
+        await refresh();
+        await selectClaim(id);
+      }
+    }
+
+    async function submitOverride(id) {
+      const decision = document.getElementById("ovDec").value;
+      const payable_amount = Number(document.getElementById("ovPay").value || 0);
+      const policy_clauses = document.getElementById("ovClauses").value.split(",").map(s => s.trim()).filter(Boolean);
+      const note = document.getElementById("ovNote").value.trim();
+      const r = await api("/api/claims/" + encodeURIComponent(id) + "/override", {
+        method: "POST",
+        body: JSON.stringify({ decision, payable_amount, policy_clauses, note }),
+      });
+      if (r.ok) {
+        document.getElementById("ovMsg").textContent = "Saved to immutable audit log (" + r.data.audit_event.audit_id + ")";
+        await refresh();
+        await selectClaim(id);
+      }
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
