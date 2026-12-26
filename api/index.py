@@ -16,10 +16,15 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-# Always use writable /tmp on Vercel serverless (repo directory is read-only).
-os.environ.setdefault("AUDIT_LOG_PATH", "/tmp/audit_log.jsonl")
-os.environ.setdefault("OCR_CACHE_DIR", "/tmp/ocr_cache")
-os.environ.setdefault("SOAP_CACHE_PATH", "/tmp/soap_cache.json")
+# Always force writable /tmp on Vercel serverless (repo directory is read-only)
+# and use repo-root committed metadata files (`data/` is excluded by .vercelignore).
+os.environ["AUDIT_LOG_PATH"] = "/tmp/audit_log.jsonl"
+os.environ["OCR_CACHE_DIR"] = "/tmp/ocr_cache"
+os.environ["SOAP_CACHE_PATH"] = "/tmp/soap_cache.json"
+os.environ["CLAIMS_INDEX_PATH"] = str(ROOT / "claims_index.json")
+os.environ["GOLD_SET_PATH"] = str(ROOT / "gold_set_20.json")
+os.environ["POLICIES_DIR"] = str(ROOT / "policies")
+os.environ["CLAIMS_DIR"] = "/tmp/claims"
 os.environ.setdefault("DATA_RESIDENCY_REGION", "ap-south-1")
 
 from src.api.server import WorkbenchApp, make_workbench_handler  # noqa: E402

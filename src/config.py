@@ -32,11 +32,13 @@ def load_dotenv(path: Path | None = None) -> None:
 
 
 def resolve_data_path(env_var: str, *candidates: str) -> Path:
-    """Resolve a path from env var if set, otherwise pick the first existing candidate."""
+    """Resolve a path from env var if it exists, otherwise pick the first existing candidate."""
     raw = os.getenv(env_var, "").strip()
     if raw:
         p = Path(raw)
-        return p if p.is_absolute() else (REPO_ROOT / p)
+        resolved = p if p.is_absolute() else (REPO_ROOT / p)
+        if resolved.exists():
+            return resolved
     for rel in candidates:
         candidate = REPO_ROOT / rel
         if candidate.exists():
