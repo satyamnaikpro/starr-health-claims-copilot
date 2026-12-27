@@ -638,14 +638,15 @@
                   <div class="section-title" style="margin:0;font-size:12px;" id="copilotLabel">Ask Copilot</div>
                   <i class="info-tip tip-right" data-tip="Grounded Q&amp;A across all 60 claims or strictly on the selected claim's documents, rules, and fraud flags.">i</i>
                 </div>
-                <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;" onclick="askTopCopilot('Why this payout and which clauses apply?')">Payout?</button>
-                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;" onclick="askTopCopilot('Are there any fraud flags?')">Fraud?</button>
-                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;" onclick="askTopCopilot('Portfolio summary across all 60 claims')">Summary</button>
-                  <button id="topChatClear" type="button" class="secondary hidden" style="padding:2px 7px;font-size:10.5px;" onclick="clearTopCopilot()" title="Clear all history">Clear</button>
-                  <button id="topChatExpand" type="button" class="secondary hidden" style="width:24px;height:22px;padding:0;display:inline-grid;place-items:center;" onclick="toggleCopilotExpand()" title="Expand / Collapse history" aria-label="Expand history">
+                <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;border-radius:999px;" onclick="askTopCopilot('Why this payout and which clauses apply?')">Payout?</button>
+                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;border-radius:999px;" onclick="askTopCopilot('Are there any fraud flags?')">Fraud?</button>
+                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;border-radius:999px;" onclick="askTopCopilot('Portfolio summary across all 60 claims')">Summary</button>
+                  <span id="topChatDivider" class="hidden" style="width:1px;height:14px;background:var(--border-strong);margin:0 2px;"></span>
+                  <button id="topChatExpand" type="button" class="hidden" style="width:24px;height:22px;padding:0;border-radius:6px;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(103,232,249,.28);display:inline-grid;place-items:center;" onclick="toggleCopilotExpand()" title="Expand / Collapse history" aria-label="Expand history">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                   </button>
+                  <button id="topChatClear" type="button" class="hidden" style="padding:2px 8px;font-size:10.5px;border-radius:6px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.28);" onclick="clearTopCopilot()" title="Clear all history">Clear</button>
                 </div>
               </div>
               <div style="display:flex;gap:6px;">
@@ -1368,6 +1369,7 @@
       log.classList.remove("expanded");
       document.getElementById("topChatClear").classList.add("hidden");
       document.getElementById("topChatExpand").classList.add("hidden");
+      document.getElementById("topChatDivider").classList.add("hidden");
     }
 
     function toggleCopilotExpand() {
@@ -1399,6 +1401,7 @@
       log.classList.remove("hidden");
       clearBtn.classList.remove("hidden");
       expBtn.classList.remove("hidden");
+      document.getElementById("topChatDivider").classList.remove("hidden");
       const ql = question.toLowerCase();
       const wantsPortfolio = !activeClaimId || /\b(all|portfolio|summary|total payout|across|60)\b/.test(ql);
       if (wantsPortfolio) {
