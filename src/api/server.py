@@ -771,6 +771,129 @@ class WorkbenchApp:
             "grounded_on": "deterministic_snapshot",
         }
 
+    def answer_copilot_question(self, question: str, claim_id: str | None = None) -> dict[str, Any]:
+        """Dedicated AI Copilot endpoint: LLM-synthesized answer grounded strictly on deterministic facts."""
+        claims = self.build_claims_list()
+        claims_by_id = {c["claim_id"]: c for c in claims}
+        target_cid = (claim_id or "").strip() or None
+        if target_cid and target_cid not in claims_by_id:
+            raise KeyError(target_cid)
+
+        # Build compact deterministic context (zero math in LLM).
+        if target_cid:
+            c = claims_by_id[target_cid]
+            det = self.answer_claim_question(target_cid, question)
+            citations = list(det.get("citations", []))
+            facts = {
+                "scope": "single_claim",
+                "claim_id": c["claim_id"],
+                "policy_number": c["policy_number"],
+                "decision": c["decision"],
+                "payable_amount": c["payable_amount"],
+                "rules_version": c.get("rules_version", "v1"),
+                "claim_type": c.get("claim_type", "inpatient"),
+                "network": c.get("network"),
+                "policy_clauses": c.get("policy_clauses", []),
+                "fraud_flags": c.get("fraud_flags", []),
+                "reason": c.get("reason"),
+                "fields": c.get("fields", {}),
+                "field_sources": c.get("field_sources", {}),
+                "calculation_trace": c.get("calculation_trace", []),
+            }
+            fallback_ans = det["answer"]
+        else:
+            metrics = self.build_metrics()
+            flagged = [
+                {"claim_id": c["claim_id"], "flags": c.get("fraud_flags", []), "payable": c.get("payable_amount")}
+                for c in claims
+                if c.get("fraud_flags")
+            ]
+            total_payable = sum(float(c["payable_amount"]) for c in claims if c.get("payable_amount") is not None)
+            daycare_count = sum(1 for c in claims if c.get("claim_type") == "daycare")
+            v2_count = sum(1 for c in claims if c.get("rules_version") == "v2")
+            top_claims = [
+                {
+                    "claim_id": c["claim_id"],
+                    "policy": c["policy_number"],
+                    "decision": c["decision"],
+                    "payable": c.get("payable_amount"),
+                    "clauses": c.get("policy_clauses", []),
+                    "flags": c.get("fraud_flags", []),
+                    "diagnosis": (c.get("fields") or {}).get("diagnosis"),
+                }
+                for c in claims
+            ]
+            facts = {
+                "scope": "portfolio",
+                "total_claims": len(claims),
+                "counts": metrics["counts"],
+                "total_payable_inr": round(total_payable, 2),
+                "avg_tat_seconds": metrics["avg_tat_seconds"],
+                "daycare_claims": daycare_count,
+                "v2_claims": v2_count,
+                "flagged_claims": flagged,
+                "claims_summary": top_claims[:65],
+            }
+            citations = ["Cl. 3.1–7.4"] if flagged else []
+            fallback_ans = (
+                f"Across {len(claims)} claims: Approve {metrics['counts'].get('approve', 0)}, "
+                f"Partial {metrics['counts'].get('partial', 0)}, Query {metrics['counts'].get('query', 0)}, "
+                f"Reject {metrics['counts'].get('reject', 0)}. Total payable: INR {total_payable:,.0f}. "
+                f"Flagged under Cl. 7.4: {', '.join(f['claim_id'] for f in flagged) or 'None'}."
+            )
+
+        api_key = (os.getenv("LLM_API_KEY", "") or os.getenv("OCR_API_KEY", "")).strip()
+        if api_key and "PASTE_" not in api_key:
+            primary_model = os.getenv("LLM_MODEL", "gemini-3.1-flash-lite").strip() or "gemini-3.1-flash-lite"
+            prompt = (
+                "You are Starr Health's Claims Officer AI Assistant. Answer the officer's question "
+                "clearly and concisely using ONLY the deterministic JSON facts below. "
+                "NEVER invent numbers or perform financial calculations yourself; quote the exact INR amounts, "
+                "decisions, source filenames, and policy clause numbers provided.\n\n"
+                f"FACTS:\n{json.dumps(facts, ensure_ascii=False)}\n\n"
+                f"QUESTION: {question}"
+            )
+            for model_name in list(dict.fromkeys([primary_model, "gemini-3.1-flash-lite", "gemini-3-flash-preview"])):
+                try:
+                    req = urllib.request.Request(
+                        f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}",
+                        data=json.dumps({
+                            "contents": [{"parts": [{"text": prompt}]}],
+                            "generationConfig": {"temperature": 0.1, "maxOutputTokens": 450},
+                        }).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=18) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    text_out = (
+                        data.get("candidates", [{}])[0]
+                        .get("content", {})
+                        .get("parts", [{}])[0]
+                        .get("text", "")
+                        .strip()
+                    )
+                    if text_out:
+                        return {
+                            "claim_id": target_cid or "ALL",
+                            "question": question,
+                            "answer": text_out,
+                            "citations": citations,
+                            "model": model_name,
+                            "grounded_on": "llm_over_deterministic_facts",
+                        }
+                except Exception:  # noqa: BLE001
+                    continue
+
+        return {
+            "claim_id": target_cid or "ALL",
+            "question": question,
+            "answer": fallback_ans,
+            "citations": citations,
+            "model": "deterministic-fallback",
+            "grounded_on": "deterministic_snapshot",
+        }
+
     def build_metrics(self) -> dict[str, Any]:
         claims = self.build_claims_list()
         counts = {"approve": 0, "partial": 0, "reject": 0, "query": 0, "pending": 0}
@@ -1047,6 +1170,23 @@ def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
                     202,
                     {"claim_id": claim_id, "status_url": status_url, "file_count": len(saved_paths)},
                 )
+                return
+
+            if path == "/api/copilot/ask":
+                if not self._require_auth():
+                    return
+                body = self._read_json()
+                question = str(body.get("question", "")).strip()
+                if not question:
+                    self._send_json(400, {"error": "question must be non-empty"})
+                    return
+                claim_id = str(body.get("claim_id") or "").strip() or None
+                try:
+                    reply = app.answer_copilot_question(question, claim_id=claim_id)
+                except KeyError:
+                    self._send_json(404, {"error": f"Claim {claim_id} not found"})
+                    return
+                self._send_json(200, reply)
                 return
 
             if path.startswith("/api/claims/") and path.endswith("/chat"):

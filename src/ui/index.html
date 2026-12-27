@@ -159,8 +159,11 @@
     .sb-toggle { width: 28px; height: 28px; padding: 0; border-radius: 7px; background: transparent; color: var(--muted); border: 1px solid transparent; display: grid; place-items: center; flex-shrink: 0; }
     .sb-toggle:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); filter: none; }
     .shell.collapsed .sb-toggle { display: none; }
-    .sidebar-nav { padding: 14px 12px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .sidebar-nav { padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .shell.collapsed .sidebar-nav { padding: 14px 10px; align-items: center; }
+    .sb-create { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--mint); color: var(--mint-ink); border: none; padding: 10px 12px; border-radius: 9px; font-weight: 700; font-size: 13px; margin-bottom: 10px; cursor: pointer; }
+    .shell.collapsed .sb-create { width: 44px; height: 40px; padding: 0; }
+    .sb-create svg { width: 16px; height: 16px; flex-shrink: 0; }
     .nav-btn { width: 100%; display: flex; align-items: center; gap: 10px; background: transparent; color: var(--muted); border: 1px solid transparent; padding: 9px 10px; border-radius: 8px; font-weight: 500; font-size: 13px; text-align: left; }
     .shell.collapsed .nav-btn { width: 44px; height: 40px; padding: 0; justify-content: center; }
     .nav-btn:hover { background: var(--surface-2); color: var(--text); filter: none; }
@@ -558,10 +561,18 @@
       </div>
 
       <nav class="sidebar-nav">
+        <button type="button" class="sb-create" onclick="openUploadModal()" title="Create / Upload new claim">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="nav-txt">Create Claim</span>
+        </button>
         <button class="nav-btn active" id="navQueue" onclick="switchTab('queue')" title="Claims Queue">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span class="nav-txt">Claims Queue</span>
           <span class="nav-count" id="navTotal">60</span>
+        </button>
+        <button class="nav-btn" id="navCopilot" onclick="switchTab('copilot')" title="AI Copilot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L19.5 10.5l-5.3 2.2L12 18l-2.2-5.3L4.5 10.5l5.3-2.2L12 3z"/></svg>
+          <span class="nav-txt">AI Copilot</span>
         </button>
         <button class="nav-btn" id="navFraud" onclick="switchTab('fraud')" title="Fraud Alerts">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -582,8 +593,6 @@
     <div class="main">
       <div class="topbar" style="justify-content:flex-end;">
         <div style="display:flex;gap:10px;align-items:center;">
-          <button type="button" onclick="openUploadModal()" title="Upload multiple claim documents">+ Upload Claim</button>
-          <span class="topbar-sep"></span>
           <button id="themeToggleBtn" class="secondary" type="button" onclick="toggleTheme()" style="width:36px;height:36px;padding:0;display:grid;place-items:center;" title="Switch Light / Dark mode" aria-label="Toggle theme"></button>
           <div class="profile-wrap" id="profileWrap">
             <button type="button" class="profile-trigger" onclick="toggleProfileMenu(event)" title="Account &amp; Menu" aria-haspopup="true" aria-expanded="false">
@@ -632,30 +641,7 @@
         <!-- Tab: Queue / Fraud -->
         <div id="tabQueue" class="workbench-grid">
           <div class="card list-card">
-            <div style="padding:11px 14px;border-bottom:1px solid var(--border);background:var(--surface);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:8px;">
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <div class="section-title" style="margin:0;font-size:12px;" id="copilotLabel">Ask Copilot</div>
-                  <i class="info-tip tip-right" data-tip="Grounded Q&amp;A across all 60 claims or strictly on the selected claim's documents, rules, and fraud flags.">i</i>
-                </div>
-                <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;border-radius:999px;" onclick="askTopCopilot('Why this payout and which clauses apply?')">Payout?</button>
-                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;border-radius:999px;" onclick="askTopCopilot('Are there any fraud flags?')">Fraud?</button>
-                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;border-radius:999px;" onclick="askTopCopilot('Portfolio summary across all 60 claims')">Summary</button>
-                  <span id="topChatDivider" class="hidden" style="width:1px;height:14px;background:var(--border-strong);margin:0 2px;"></span>
-                  <button id="topChatExpand" type="button" class="hidden" style="width:24px;height:22px;padding:0;border-radius:6px;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(103,232,249,.28);display:inline-grid;place-items:center;" onclick="toggleCopilotExpand()" title="Expand / Collapse history" aria-label="Expand history">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                  </button>
-                  <button id="topChatClear" type="button" class="hidden" style="padding:2px 8px;font-size:10.5px;border-radius:6px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.28);" onclick="clearTopCopilot()" title="Clear all history">Clear</button>
-                </div>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <input id="topChatInput" style="padding:7px 10px;font-size:12.5px;" placeholder="Ask about selected claim or all 60 claims..." onkeydown="if(event.key==='Enter')askTopCopilot()" />
-                <button type="button" style="padding:7px 13px;font-size:12.5px;" onclick="askTopCopilot()">Ask</button>
-              </div>
-              <div id="topChatLog" class="chat-log-wrap hidden"></div>
-            </div>
-            <div class="filters">
+            <div class="filters" style="border-top-left-radius:var(--radius);border-top-right-radius:var(--radius);">
               <input id="searchBox" placeholder="Search claim ID or policy..." oninput="renderTable()" />
               <select id="statusFilter" onchange="renderTable()" style="max-width:155px;">
                 <option value="">All decisions</option>
@@ -677,6 +663,42 @@
           <div class="card detail-card" id="detailPane">
             <div style="color:var(--muted);font-size:13.5px;padding:30px 10px;text-align:center;">
               Select a claim from the queue to inspect documents in-app, view clause citations, check deterministic math, or submit an officer override.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Dedicated AI Copilot Layer -->
+        <div id="tabCopilot" class="hidden">
+          <div class="card" style="display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:460px;padding:0;overflow:hidden;">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <h3 style="margin:0;font-size:15.5px;">AI Claims Copilot</h3>
+                <i class="info-tip tip-right" data-tip="LLM assistant grounded strictly on deterministic policy rules, extracted fields, fraud flags, and portfolio stats (zero math in LLM).">i</i>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <select id="copilotScope" style="width:auto;min-width:210px;padding:6px 10px;font-size:12.5px;">
+                  <option value="">All Claims (Portfolio)</option>
+                </select>
+                <button id="copilotClearBtn" type="button" class="hidden" style="padding:6px 10px;font-size:12px;border-radius:8px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.28);" onclick="clearCopilotFeed()">Clear</button>
+              </div>
+            </div>
+
+            <div style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;background:var(--surface-2);">
+              <button type="button" class="secondary" style="padding:4px 10px;font-size:11.5px;border-radius:999px;" onclick="askCopilot('Give a complete portfolio summary across all claims including total payable and decision counts.')">Portfolio summary</button>
+              <button type="button" class="secondary" style="padding:4px 10px;font-size:11.5px;border-radius:999px;" onclick="askCopilot('Which claims have Clause 7.4 fraud flags and why?')">Fraud alerts (Cl. 7.4)</button>
+              <button type="button" class="secondary" style="padding:4px 10px;font-size:11.5px;border-radius:999px;" onclick="askCopilot('Explain the payout, deductions, and policy clauses for this claim.')">Explain payout &amp; clauses</button>
+              <button type="button" class="secondary" style="padding:4px 10px;font-size:11.5px;border-radius:999px;" onclick="askCopilot('How many day-care or M7 v2 claims are in the queue?')">M7 v2 &amp; day-care</button>
+            </div>
+
+            <div id="copilotFeed" style="flex:1;overflow-y:auto;padding:16px 18px;">
+              <div id="copilotEmpty" style="color:var(--muted);font-size:13px;padding:36px 12px;text-align:center;">
+                Ask anything about a specific claim or the entire portfolio. Responses are synthesized by Gemini strictly from deterministic rules &amp; extracted facts.
+              </div>
+            </div>
+
+            <div style="padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--surface);">
+              <input id="copilotInput" placeholder="Ask AI Copilot anything about claims, clauses, fraud flags, or payouts..." onkeydown="if(event.key==='Enter')askCopilot()" />
+              <button id="copilotSendBtn" type="button" style="padding:9px 18px;white-space:nowrap;" onclick="askCopilot()">Ask AI</button>
             </div>
           </div>
         </div>
@@ -1055,17 +1077,22 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      ["navQueue", "navFraud", "navAudit", "navPolicies"].forEach(id => document.getElementById(id).classList.remove("active"));
+      ["navQueue", "navCopilot", "navFraud", "navAudit", "navPolicies"].forEach(id => document.getElementById(id).classList.remove("active"));
       document.getElementById("tabQueue").classList.add("hidden");
+      document.getElementById("tabCopilot").classList.add("hidden");
       document.getElementById("tabAudit").classList.add("hidden");
       document.getElementById("tabPolicies").classList.add("hidden");
-      document.getElementById("kpiStrip").classList.toggle("hidden", tab === "policies");
+      document.getElementById("kpiStrip").classList.toggle("hidden", tab === "policies" || tab === "copilot");
 
       if (tab === "queue" || tab === "fraud") {
         document.getElementById(tab === "queue" ? "navQueue" : "navFraud").classList.add("active");
         document.getElementById("tabQueue").classList.remove("hidden");
         document.getElementById("statusFilter").value = tab === "fraud" ? "query" : "";
         renderTable();
+      } else if (tab === "copilot") {
+        document.getElementById("navCopilot").classList.add("active");
+        document.getElementById("tabCopilot").classList.remove("hidden");
+        setTimeout(() => document.getElementById("copilotInput").focus(), 40);
       } else if (tab === "audit") {
         document.getElementById("navAudit").classList.add("active");
         document.getElementById("tabAudit").classList.remove("hidden");
@@ -1144,6 +1171,7 @@
       }
       if (c.ok) {
         allClaims = c.data.claims || [];
+        syncCopilotScopeOptions();
         renderTable();
       }
       if (activeTab === "audit") await loadAuditView();
@@ -1168,8 +1196,8 @@
 
     async function selectClaim(id) {
       activeClaimId = id;
-      const lbl = document.getElementById("copilotLabel");
-      if (lbl) lbl.textContent = "Ask Copilot · " + id;
+      const scopeEl = document.getElementById("copilotScope");
+      if (scopeEl) scopeEl.value = id;
       renderTable();
       const r = await api("/api/claims/" + encodeURIComponent(id));
       if (!r.ok) return;
@@ -1362,82 +1390,79 @@
       `;
     }
 
-    function clearTopCopilot() {
-      const log = document.getElementById("topChatLog");
-      log.innerHTML = "";
-      log.classList.add("hidden");
-      log.classList.remove("expanded");
-      document.getElementById("topChatClear").classList.add("hidden");
-      document.getElementById("topChatExpand").classList.add("hidden");
-      document.getElementById("topChatDivider").classList.add("hidden");
+    function syncCopilotScopeOptions() {
+      const sel = document.getElementById("copilotScope");
+      if (!sel) return;
+      const prev = sel.value || activeClaimId || "";
+      sel.innerHTML = `<option value="">All Claims (${allClaims.length} Portfolio)</option>` +
+        allClaims.map(c => `<option value="${c.claim_id}">${c.claim_id} · ${c.policy_number} (${c.decision})</option>`).join("");
+      if (prev && allClaims.some(c => c.claim_id === prev)) sel.value = prev;
     }
 
-    function toggleCopilotExpand() {
-      const log = document.getElementById("topChatLog");
-      const btn = document.getElementById("topChatExpand");
-      const isExp = log.classList.toggle("expanded");
-      btn.innerHTML = isExp
-        ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`
-        : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+    function clearCopilotFeed() {
+      const feed = document.getElementById("copilotFeed");
+      feed.innerHTML = `<div id="copilotEmpty" style="color:var(--muted);font-size:13px;padding:36px 12px;text-align:center;">Ask anything about a specific claim or the entire portfolio. Responses are synthesized by Gemini strictly from deterministic rules &amp; extracted facts.</div>`;
+      document.getElementById("copilotClearBtn").classList.add("hidden");
     }
 
-    function removeChatEntry(btn) {
+    function removeCopilotEntry(btn) {
       const entry = btn.closest(".chat-entry");
       if (entry) entry.remove();
-      const log = document.getElementById("topChatLog");
-      if (!log.children.length) clearTopCopilot();
+      const feed = document.getElementById("copilotFeed");
+      if (!feed.querySelector(".chat-entry")) clearCopilotFeed();
     }
 
     const _trashSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
 
-    async function askTopCopilot(preset) {
-      const input = document.getElementById("topChatInput");
-      const log = document.getElementById("topChatLog");
-      const clearBtn = document.getElementById("topChatClear");
-      const expBtn = document.getElementById("topChatExpand");
+    async function askCopilot(preset) {
+      const input = document.getElementById("copilotInput");
+      const feed = document.getElementById("copilotFeed");
+      const sendBtn = document.getElementById("copilotSendBtn");
+      const clearBtn = document.getElementById("copilotClearBtn");
+      const scopeSel = document.getElementById("copilotScope");
       const question = (preset || input.value || "").trim();
       if (!question) return;
       input.value = "";
-      log.classList.remove("hidden");
+
+      const empty = document.getElementById("copilotEmpty");
+      if (empty) empty.remove();
       clearBtn.classList.remove("hidden");
-      expBtn.classList.remove("hidden");
-      document.getElementById("topChatDivider").classList.remove("hidden");
-      const ql = question.toLowerCase();
-      const wantsPortfolio = !activeClaimId || /\b(all|portfolio|summary|total payout|across|60)\b/.test(ql);
-      if (wantsPortfolio) {
-        const counts = { approve: 0, partial: 0, query: 0, reject: 0, pending: 0 };
-        let totalPay = 0;
-        let flagged = [];
-        allClaims.forEach(c => {
-          counts[c.decision] = (counts[c.decision] || 0) + 1;
-          if (c.payable_amount != null) totalPay += Number(c.payable_amount);
-          if ((c.fraud_flags || []).length > 0) flagged.push(c.claim_id);
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Thinking...";
+
+      const claimId = scopeSel ? scopeSel.value : "";
+      try {
+        const r = await api("/api/copilot/ask", {
+          method: "POST",
+          body: JSON.stringify({ question, claim_id: claimId || null }),
         });
-        let ans = `Across ${allClaims.length} claims: Approve ${counts.approve}, Partial ${counts.partial}, Query ${counts.query}, Reject ${counts.reject}. Total payable: INR ${Math.round(totalPay).toLocaleString()}.`;
-        if (ql.includes("fraud") || ql.includes("flag")) {
-          ans = flagged.length
-            ? `${flagged.length} claims flagged under Clause 7.4: ${flagged.join(", ")}.`
-            : "No claims currently have fraud flags.";
-        }
-        log.innerHTML = `<div class="chat-entry">
-          <button type="button" class="chat-del" onclick="removeChatEntry(this)" title="Delete item" aria-label="Delete item">${_trashSvg}</button>
-          <div style="color:var(--muted);font-size:10.5px;">Q: ${question}</div>
-          <div style="font-size:12px;line-height:1.45;">${ans}</div>
-        </div>` + log.innerHTML;
-        return;
-      }
-      const r = await api("/api/claims/" + encodeURIComponent(activeClaimId) + "/chat", {
-        method: "POST",
-        body: JSON.stringify({ question }),
-      });
-      if (r.ok) {
-        const cites = (r.data.citations || []).map(x => `<span class="chip" style="font-size:10px;padding:1px 6px;">${x}</span>`).join("");
-        log.innerHTML = `<div class="chat-entry">
-          <button type="button" class="chat-del" onclick="removeChatEntry(this)" title="Delete item" aria-label="Delete item">${_trashSvg}</button>
-          <div style="color:var(--muted);font-size:10.5px;">${activeClaimId} · Q: ${question}</div>
-          <div style="font-size:12px;line-height:1.45;">${r.data.answer}</div>
-          ${cites ? `<div style="margin-top:4px;">${cites}</div>` : ""}
-        </div>` + log.innerHTML;
+        if (!r.ok) throw new Error(r.data.error || "Copilot request failed");
+        const cites = (r.data.citations || []).map(x => `<span class="chip" style="font-size:10.5px;padding:2px 7px;">${x}</span>`).join("");
+        const scopeTag = r.data.claim_id === "ALL" ? `Portfolio (${allClaims.length})` : r.data.claim_id;
+        const modelTag = r.data.model ? `<span class="chip" style="font-size:10px;padding:1px 6px;color:var(--accent);">${r.data.model}</span>` : "";
+        const entry = document.createElement("div");
+        entry.className = "chat-entry";
+        entry.style.padding = "12px 34px 12px 14px";
+        entry.style.marginBottom = "10px";
+        entry.innerHTML = `
+          <button type="button" class="chat-del" onclick="removeCopilotEntry(this)" title="Delete message" aria-label="Delete message">${_trashSvg}</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11px;color:var(--muted);">
+            <strong style="color:var(--text);">${scopeTag}</strong>
+            <span>· ${question}</span>
+            ${modelTag}
+          </div>
+          <div style="font-size:13px;line-height:1.55;white-space:pre-wrap;">${r.data.answer}</div>
+          ${cites ? `<div style="margin-top:8px;">${cites}</div>` : ""}
+        `;
+        feed.prepend(entry);
+      } catch (err) {
+        const entry = document.createElement("div");
+        entry.className = "chat-entry";
+        entry.innerHTML = `<button type="button" class="chat-del" onclick="removeCopilotEntry(this)">${_trashSvg}</button><div style="color:#f87171;font-size:12.5px;">${String(err.message || err)}</div>`;
+        feed.prepend(entry);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Ask AI";
       }
     }
 
