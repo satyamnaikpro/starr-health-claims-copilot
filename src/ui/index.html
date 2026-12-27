@@ -267,7 +267,7 @@
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <button id="landThemeBtn" class="secondary" type="button" onclick="toggleTheme()">Light Mode</button>
-        <button type="button" class="contrast" onclick="openLoginModal()">Sign in</button>
+        <button id="landAuthBtn" type="button" class="contrast" onclick="openLoginModal()">Sign in</button>
       </div>
     </nav>
 
@@ -281,7 +281,7 @@
         <div class="hero-side">
           <p>An end-to-end health insurance claims copilot that reads messy scanned PDFs &amp; phone photos, syncs with legacy SOAP core systems, applies deterministic policy clauses, and flags fraud. Hosted in Mumbai.</p>
           <div class="hero-cta">
-            <button type="button" style="padding:11px 22px;font-size:13.5px;" onclick="openLoginModal()">Get started</button>
+            <button id="heroStartBtn" type="button" style="padding:11px 22px;font-size:13.5px;" onclick="openLoginModal()">Get started</button>
             <a href="https://github.com/satyamnaikpro/starr-health-claims-copilot" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="contrast" style="padding:11px 20px;font-size:13.5px;">View on GitHub</button></a>
           </div>
         </div>
@@ -512,7 +512,7 @@
   <!-- Authenticated App Shell -->
   <div id="appView" class="shell hidden">
     <aside class="sidebar">
-      <div class="sidebar-brand">
+      <button type="button" class="sidebar-brand" onclick="showLandingPage()" title="Go to Landing Page" style="background:none;border:none;border-bottom:1px solid var(--border);border-radius:0;text-align:left;width:100%;color:var(--text);">
         <div class="brand-mark" style="background:none;">
           <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
             <defs><linearGradient id="lg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
@@ -525,7 +525,7 @@
           <h1>Starr Health</h1>
           <span>Claims Copilot v2</span>
         </div>
-      </div>
+      </button>
 
       <div class="nav-label">Workspace</div>
       <button class="nav-btn active" id="navQueue" onclick="switchTab('queue')">
@@ -788,7 +788,28 @@
       document.getElementById("modalBody").innerHTML = "";
     }
 
+    let isAuthenticated = false;
+
+    function syncLandingAuthButtons() {
+      const navBtn = document.getElementById("landAuthBtn");
+      const heroBtn = document.getElementById("heroStartBtn");
+      if (navBtn) navBtn.textContent = isAuthenticated ? "Open Workbench" : "Sign in";
+      if (heroBtn) heroBtn.textContent = isAuthenticated ? "Open Workbench" : "Get started";
+    }
+
+    function showLandingPage() {
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      syncLandingAuthButtons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function openLoginModal() {
+      if (isAuthenticated) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        return;
+      }
       document.getElementById("loginModal").classList.remove("hidden");
       setTimeout(() => document.getElementById("loginUser").focus(), 40);
     }
@@ -997,12 +1018,16 @@
     async function checkSession() {
       const r = await api("/api/me");
       if (r.ok) {
+        isAuthenticated = true;
+        syncLandingAuthButtons();
         closeLoginModal();
         document.getElementById("loginView").classList.add("hidden");
         document.getElementById("appView").classList.remove("hidden");
         document.getElementById("userLabel").textContent = r.data.user;
         await refresh();
       } else {
+        isAuthenticated = false;
+        syncLandingAuthButtons();
         document.getElementById("loginView").classList.remove("hidden");
         document.getElementById("appView").classList.add("hidden");
       }
