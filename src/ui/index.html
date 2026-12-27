@@ -217,7 +217,12 @@
     .chat-spacer { flex: 1 1 auto; }
     .msg-user { align-self: flex-end; max-width: 74%; padding: 11px 16px; border-radius: 18px 18px 4px 18px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.5; color: var(--text); animation: msgUp .18s ease-out; }
     [data-theme="light"] .msg-user { background: #e8edf5; }
-    .msg-ai { align-self: flex-start; width: 100%; max-width: 100%; position: relative; padding-right: 28px; font-size: 14px; line-height: 1.65; color: var(--text); animation: msgUp .18s ease-out; }
+    .msg-ai { align-self: flex-start; width: 100%; max-width: 100%; position: relative; font-size: 14px; line-height: 1.65; color: var(--text); animation: msgUp .18s ease-out; }
+    .msg-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .msg-act-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 11.5px; font-weight: 500; cursor: pointer; }
+    .msg-act-btn:hover { background: var(--surface-2); border-color: var(--border); color: var(--text); filter: none; }
+    .msg-more-wrap { position: relative; margin-left: auto; }
+    .msg-more-menu { position: absolute; right: 0; bottom: calc(100% + 5px); min-width: 128px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; padding: 4px; box-shadow: 0 14px 34px rgba(0,0,0,.45); z-index: 60; }
     .msg-ai ul { margin: 8px 0 10px; padding-left: 20px; }
     .msg-ai li { margin-bottom: 4px; }
     .msg-meta { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 11px; color: var(--muted); }
@@ -746,8 +751,9 @@
             <button type="button" class="close-btn" onclick="switchTab('queue')" title="Close &amp; return to Claims Queue" aria-label="Close Claims Assistant" style="position:absolute;top:11px;right:14px;z-index:5;">&times;</button>
             <div id="copilotTopActions" class="hidden" style="height:54px;padding:0 54px 0 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span style="font-size:12px;font-weight:600;color:var(--muted);">Claims Assistant · Grounded on deterministic facts</span>
-              <button id="copilotClearBtn" type="button" style="width:32px;height:32px;padding:0;border-radius:8px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);display:grid;place-items:center;" onmouseover="this.style.color='#f87171';this.style.borderColor='rgba(239,68,68,.45)';this.style.background='rgba(239,68,68,.16)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)';this.style.background='var(--surface-2)'" onclick="clearCopilotFeed()" title="Clear chat" aria-label="Clear chat">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <button id="copilotClearBtn" type="button" style="height:32px;padding:0 11px;border-radius:8px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;" onmouseover="this.style.color='#f87171';this.style.borderColor='rgba(239,68,68,.45)';this.style.background='rgba(239,68,68,.14)'" onmouseout="this.style.color='var(--text)';this.style.borderColor='var(--border)';this.style.background='var(--surface-2)'" onclick="clearCopilotFeed()" title="Clear chat">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                <span>Clear</span>
               </button>
             </div>
 
@@ -1268,6 +1274,9 @@
         sf.classList.remove("open");
         document.getElementById("statusFilterMenu").classList.add("hidden");
       }
+      if (!e.target.closest(".msg-more-wrap")) {
+        document.querySelectorAll(".msg-more-menu").forEach(m => m.classList.add("hidden"));
+      }
     });
 
     document.addEventListener("keydown", (e) => {
@@ -1735,6 +1744,27 @@
     }
 
     const _trashSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+    const _copySvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const _dotsSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
+
+    function toggleMsgMore(e, btn) {
+      e.stopPropagation();
+      const menu = btn.nextElementSibling;
+      const wasHidden = menu.classList.contains("hidden");
+      document.querySelectorAll(".msg-more-menu").forEach(m => m.classList.add("hidden"));
+      if (wasHidden) menu.classList.remove("hidden");
+    }
+
+    async function copyMsgText(btn) {
+      const msg = btn.closest(".msg-ai");
+      const text = msg ? (msg.querySelector(".msg-body")?.innerText || "") : "";
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<span style="color:var(--approve);">✓ Copied</span>`;
+        setTimeout(() => { btn.innerHTML = orig; }, 1400);
+      } catch (_) {}
+    }
 
     async function askCopilot(preset, fromBottom = false) {
       const input = document.getElementById(fromBottom ? "copilotInputBottom" : "copilotInput");
@@ -1780,10 +1810,18 @@
         const modelTag = r.data.model ? `<span class="chip" style="font-size:10px;padding:1px 6px;color:var(--accent);">${r.data.model}</span>` : "";
 
         aiMsg.innerHTML = `
-          <button type="button" class="chat-del" onclick="removeCopilotTurn(this)" title="Delete turn" aria-label="Delete turn">${_trashSvg}</button>
           <div class="msg-meta"><strong style="color:var(--text);">${scopeTag}</strong>${modelTag}</div>
           <div class="msg-body"></div>
           ${cites ? `<div style="margin-top:6px;">${cites}</div>` : ""}
+          <div class="msg-actions">
+            <button type="button" class="msg-act-btn" onclick="copyMsgText(this)" title="Copy response">${_copySvg}<span>Copy</span></button>
+            <div class="msg-more-wrap">
+              <button type="button" class="msg-act-btn" onclick="toggleMsgMore(event, this)" title="More options" aria-label="More options">${_dotsSvg}</button>
+              <div class="msg-more-menu hidden">
+                <button type="button" class="pm-item danger" style="padding:6px 9px;font-size:12px;" onclick="removeCopilotTurn(this)">${_trashSvg}<span>Delete</span></button>
+              </div>
+            </div>
+          </div>
         `;
         await typewriteInto(aiMsg.querySelector(".msg-body"), r.data.answer, feed);
       } catch (err) {
