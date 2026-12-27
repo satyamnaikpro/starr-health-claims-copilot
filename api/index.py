@@ -30,7 +30,7 @@ os.environ.setdefault("DATA_RESIDENCY_REGION", "ap-south-1")
 
 from src.api.server import WorkbenchApp, make_workbench_handler  # noqa: E402
 
-_app = WorkbenchApp()
+_app = WorkbenchApp(eval_uploads_dir=Path("/tmp/eval_uploads"))
 _InnerHandler = make_workbench_handler(_app)
 
 
