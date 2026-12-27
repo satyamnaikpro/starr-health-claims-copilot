@@ -1269,15 +1269,50 @@
     document.addEventListener("click", (e) => {
       const wrap = document.getElementById("profileWrap");
       if (wrap && !wrap.contains(e.target)) closeProfileMenu();
-      const sf = document.getElementById("statusFilterWrap");
-      if (sf && !sf.contains(e.target)) {
-        sf.classList.remove("open");
-        document.getElementById("statusFilterMenu").classList.add("hidden");
-      }
+      document.querySelectorAll(".cselect.open").forEach(cs => {
+        if (!cs.contains(e.target)) {
+          cs.classList.remove("open");
+          const m = cs.querySelector(".cselect-menu");
+          if (m) m.classList.add("hidden");
+        }
+      });
       if (!e.target.closest(".msg-more-wrap")) {
         document.querySelectorAll(".msg-more-menu").forEach(m => m.classList.add("hidden"));
       }
     });
+
+    function toggleCSelect(e, wrapId) {
+      if (e) e.stopPropagation();
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+      const wasOpen = wrap.classList.contains("open");
+      document.querySelectorAll(".cselect.open").forEach(cs => {
+        cs.classList.remove("open");
+        const m = cs.querySelector(".cselect-menu");
+        if (m) m.classList.add("hidden");
+      });
+      if (!wasOpen) {
+        wrap.classList.add("open");
+        const m = wrap.querySelector(".cselect-menu");
+        if (m) m.classList.remove("hidden");
+      }
+    }
+
+    function pickCSelect(wrapId, inputId, val, label) {
+      const wrap = document.getElementById(wrapId);
+      const inp = document.getElementById(inputId);
+      if (inp) inp.value = val;
+      if (wrap) {
+        const lbl = wrap.querySelector(".cselect-lbl");
+        if (lbl) lbl.textContent = label;
+        wrap.querySelectorAll(".cselect-opt").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-val") === String(val));
+        });
+        wrap.classList.remove("open");
+        const m = wrap.querySelector(".cselect-menu");
+        if (m) m.classList.add("hidden");
+      }
+    }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -1584,12 +1619,19 @@
           ${storageBanner}
         </div>
 
-        <div style="display:flex;gap:6px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;">
+        <div style="display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;">
           <span style="font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600;">Network (M7):</span>
-          <select id="netSelect" style="padding:6px 8px;font-size:12px;">
-            <option value="true" ${c.network === true ? "selected" : ""}>Network (0% surcharge)</option>
-            <option value="false" ${c.network === false ? "selected" : ""}>Non-Network (+15%, 30% cap)</option>
-          </select>
+          <div class="cselect" id="netSelectWrap" style="flex:1;min-width:0;">
+            <input type="hidden" id="netSelect" value="${c.network === false ? "false" : "true"}" />
+            <button type="button" class="cselect-btn" style="padding:6px 10px;font-size:12px;" onclick="toggleCSelect(event,'netSelectWrap')">
+              <span class="cselect-lbl">${c.network === false ? "Non-Network (+15%, 30% cap)" : "Network (0% surcharge)"}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="cselect-menu hidden">
+              <button type="button" class="cselect-opt ${c.network !== false ? "active" : ""}" data-val="true" onclick="pickCSelect('netSelectWrap','netSelect','true','Network (0% surcharge)')">Network (0% surcharge)</button>
+              <button type="button" class="cselect-opt ${c.network === false ? "active" : ""}" data-val="false" onclick="pickCSelect('netSelectWrap','netSelect','false','Non-Network (+15%, 30% cap)')">Non-Network (+15%, 30% cap)</button>
+            </div>
+          </div>
           <button class="secondary" style="padding:6px 10px;font-size:12px;white-space:nowrap;" onclick="updateNetwork('${c.claim_id}')">Re-run</button>
         </div>
 
@@ -1598,12 +1640,19 @@
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px;">
             <div>
               <label style="margin:0 0 2px;font-size:10.5px;">Decision</label>
-              <select id="ovDec" style="padding:6px 8px;font-size:12px;">
-                <option value="approve" ${c.decision === "approve" ? "selected" : ""}>approve</option>
-                <option value="partial" ${c.decision === "partial" ? "selected" : ""}>partial</option>
-                <option value="query" ${c.decision === "query" ? "selected" : ""}>query</option>
-                <option value="reject" ${c.decision === "reject" ? "selected" : ""}>reject</option>
-              </select>
+              <div class="cselect" id="ovDecWrap" style="min-width:0;">
+                <input type="hidden" id="ovDec" value="${c.decision === "pending" ? "approve" : c.decision}" />
+                <button type="button" class="cselect-btn" style="padding:6px 10px;font-size:12px;" onclick="toggleCSelect(event,'ovDecWrap')">
+                  <span class="cselect-lbl">${c.decision === "pending" ? "approve" : c.decision}</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="cselect-menu hidden">
+                  <button type="button" class="cselect-opt ${c.decision === "approve" || c.decision === "pending" ? "active" : ""}" data-val="approve" onclick="pickCSelect('ovDecWrap','ovDec','approve','approve')">approve</button>
+                  <button type="button" class="cselect-opt ${c.decision === "partial" ? "active" : ""}" data-val="partial" onclick="pickCSelect('ovDecWrap','ovDec','partial','partial')">partial</button>
+                  <button type="button" class="cselect-opt ${c.decision === "query" ? "active" : ""}" data-val="query" onclick="pickCSelect('ovDecWrap','ovDec','query','query')">query</button>
+                  <button type="button" class="cselect-opt ${c.decision === "reject" ? "active" : ""}" data-val="reject" onclick="pickCSelect('ovDecWrap','ovDec','reject','reject')">reject</button>
+                </div>
+              </div>
             </div>
             <div>
               <label style="margin:0 0 2px;font-size:10.5px;">Payable (INR)</label>
