@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Starr Health Claims Copilot — Officer Workbench</title>
+  <title>Starr Health Claims Copilot | Officer Workbench</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14l15 6v12c0 10-6.5 18-15 22-8.5-4-15-12-15-22V20l15-6z' fill='%2306101f' opacity='.92'/%3E%3Cpath d='M32 23v18M23 32h18' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -260,7 +260,7 @@
           <span class="hero-outline">Math</span><span class="hero-grad">.</span>
         </h1>
         <div class="hero-side">
-          <p>An end-to-end health insurance claims copilot that reads messy scanned PDFs &amp; phone photos, syncs with legacy SOAP core systems, applies deterministic policy clauses, and flags fraud — hosted in Mumbai.</p>
+          <p>An end-to-end health insurance claims copilot that reads messy scanned PDFs &amp; phone photos, syncs with legacy SOAP core systems, applies deterministic policy clauses, and flags fraud. Hosted in Mumbai.</p>
           <div class="hero-cta">
             <button type="button" style="padding:11px 22px;font-size:13.5px;" onclick="openLoginModal()">Get started</button>
             <a href="https://github.com/satyamnaikpro/starr-health-claims-copilot" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="contrast" style="padding:11px 20px;font-size:13.5px;">View on GitHub</button></a>
@@ -364,7 +364,7 @@
               <tr><td><code>gold_set_20.json</code></td><td>Decision Accuracy</td><td>10.0%</td><td><strong style="color:var(--approve);">100.0% (20 / 20)</strong></td></tr>
               <tr><td><code>gold_set_20.json</code></td><td>Payable Amount MAE</td><td>INR 57,450.75</td><td><strong style="color:var(--approve);">INR 0.10 (18/20 exact, 20/20 &plusmn;&#8377;1)</strong></td></tr>
               <tr><td><code>gold_set_20.json</code></td><td>Clause Citation Recall</td><td>0.0%</td><td><strong style="color:var(--approve);">100.0%</strong></td></tr>
-              <tr><td><code>gold_set_20.json</code></td><td>Macro Field-Level F1</td><td>—</td><td><strong style="color:var(--approve);">98.0% (100% clean fields)</strong></td></tr>
+              <tr><td><code>gold_set_20.json</code></td><td>Macro Field-Level F1</td><td>N/A</td><td><strong style="color:var(--approve);">98.0% (100% clean fields)</strong></td></tr>
               <tr><td><code>m7_eval_cases.json</code></td><td>M7 v2 Exact Match / MAE</td><td>1/6 (INR 9,638.83)</td><td><strong style="color:var(--approve);">6/6 (INR 0.00 MAE)</strong></td></tr>
             </tbody>
           </table>
@@ -391,7 +391,7 @@
                 <div style="font-size:11.5px;color:var(--muted);">Claims Copilot</div>
               </div>
             </a>
-            <p class="footer-brand-desc">Deterministic health insurance claims adjudication copilot with policy clause citations, fraud detection, and full auditability — hosted in Mumbai, India.</p>
+            <p class="footer-brand-desc">Deterministic health insurance claims adjudication copilot with policy clause citations, fraud detection, and full auditability. Hosted in Mumbai, India.</p>
             <div class="social-row">
               <a class="social-btn" href="mailto:satyam.naik.pro@gmail.com" title="Email Satyam Naik" aria-label="Email">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
@@ -620,7 +620,7 @@
         <!-- Tab: Policies -->
         <div id="tabPolicies" class="card hidden">
           <h3 style="margin:0 0 6px;font-size:15px;">Policy Rules Matrix (Deterministic Engine)</h3>
-          <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;">All arithmetic executes deterministically in <code>src/rules/engine.py</code> — never inside an LLM prompt.</p>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;">All arithmetic executes deterministically in <code>src/rules/engine.py</code>, never inside an LLM prompt.</p>
           <table>
             <thead><tr><th>Clause / Feature</th><th>Starr Smart Health</th><th>Starr Family Floater</th><th>Starr Senior Care</th></tr></thead>
             <tbody>
