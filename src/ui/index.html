@@ -116,24 +116,25 @@
     .flow-step span { font-size: 11px; color: var(--muted); }
     .flow-arrow { color: var(--accent); font-weight: 800; font-size: 18px; }
     @media (max-width: 780px) { .flow-arrow { display: none; } }
-    .site-footer { margin-top: 28px; border-top: 1px solid var(--border); background: var(--sidebar); }
-    .footer-inner { max-width: 1120px; margin: 0 auto; padding: 48px 24px 28px; }
-    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; }
-    @media (max-width: 860px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 520px) { .footer-grid { grid-template-columns: 1fr; } }
-    .footer-brand-desc { font-size: 12.8px; color: var(--muted); line-height: 1.55; margin: 12px 0 16px; max-width: 300px; }
-    .social-row { display: flex; align-items: center; gap: 8px; }
-    .social-btn { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); color: var(--muted); text-decoration: none; transition: border-color .15s, color .15s, background .15s; }
+    .site-footer { margin-top: 24px; border-top: 1px solid var(--border); background: var(--sidebar); }
+    .footer-inner { max-width: 1120px; margin: 0 auto; padding: 26px 24px 18px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .footer-nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .footer-nav a, .footer-nav button.flink { font-size: 12.8px; color: var(--muted); text-decoration: none; background: none; border: none; padding: 0; font-weight: 500; cursor: pointer; }
+    .footer-nav a:hover, .footer-nav button.flink:hover { color: var(--accent); filter: none; }
+    .social-row { display: flex; align-items: center; gap: 7px; }
+    .social-btn { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); color: var(--muted); text-decoration: none; transition: border-color .15s, color .15s, background .15s; }
     .social-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
-    .social-btn svg { width: 16px; height: 16px; }
-    .footer-col h4 { margin: 0 0 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
-    .footer-col a, .footer-col button.flink { display: block; padding: 4px 0; font-size: 12.8px; color: var(--muted); text-decoration: none; background: none; border: none; font-weight: 400; text-align: left; cursor: pointer; }
-    .footer-col a.contact-item, .footer-col .contact-item { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.8px; color: var(--muted); }
-    .footer-col .contact-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: .85; }
-    .footer-col a:hover, .footer-col button.flink:hover { color: var(--accent); filter: none; }
-    .footer-col a.contact-item:hover svg { opacity: 1; }
-    .footer-bottom { max-width: 1120px; margin: 0 auto; padding: 18px 24px 28px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
-    .footer-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .social-btn svg { width: 15px; height: 15px; }
+    .footer-bottom { max-width: 1120px; margin: 0 auto; padding: 12px 24px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 11.8px; color: var(--muted); }
+    .legal-links { display: flex; align-items: center; gap: 14px; }
+    .legal-links button { background: none; border: none; padding: 0; color: var(--muted); font-size: 11.8px; font-weight: 500; cursor: pointer; }
+    .legal-links button:hover { color: var(--accent); filter: none; }
+    .legal-card { width: min(720px, 94vw); max-height: 84vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 90px rgba(0,0,0,.55); }
+    .legal-body { padding: 22px 24px; overflow-y: auto; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+    .legal-body h3 { margin: 18px 0 6px; font-size: 14px; color: var(--text); }
+    .legal-body h3:first-child { margin-top: 0; }
+    .legal-body p, .legal-body ul { margin: 0 0 10px; }
+    .legal-body ul { padding-left: 18px; }
     .login-modal-card { width: 100%; max-width: 410px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.55); position: relative; }
 
     /* Login modal helper */
@@ -375,85 +376,66 @@
 
     <footer id="footer" class="site-footer">
       <div class="footer-inner">
-        <div class="footer-grid">
+        <a href="#top" class="land-brand">
+          <div class="brand-mark" style="background:none;">
+            <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+              <defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+              <rect width="64" height="64" rx="16" fill="url(#lg3)"/>
+              <path d="M32 14l15 6v12c0 10-6.5 18-15 22-8.5-4-15-12-15-22V20l15-6z" fill="#06101f" opacity=".92"/>
+              <path d="M32 23v18M23 32h18" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div>
-            <a href="#top" class="land-brand">
-              <div class="brand-mark" style="background:none;">
-                <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
-                  <defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
-                  <rect width="64" height="64" rx="16" fill="url(#lg3)"/>
-                  <path d="M32 14l15 6v12c0 10-6.5 18-15 22-8.5-4-15-12-15-22V20l15-6z" fill="#06101f" opacity=".92"/>
-                  <path d="M32 23v18M23 32h18" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <div>
-                <div style="font-size:15px;font-weight:750;line-height:1.1;">Starr Health</div>
-                <div style="font-size:11.5px;color:var(--muted);">Claims Copilot</div>
-              </div>
-            </a>
-            <p class="footer-brand-desc">Deterministic health insurance claims adjudication copilot with policy clause citations, fraud detection, and full auditability. Hosted in Mumbai, India.</p>
-            <div class="social-row">
-              <a class="social-btn" href="mailto:satyam.naik.pro@gmail.com" title="Email Satyam Naik" aria-label="Email">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-              </a>
-              <a class="social-btn" href="https://github.com/satyamnaikpro" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.6-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5z"/></svg>
-              </a>
-              <a class="social-btn" href="https://www.linkedin.com/in/satyamnaik" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
-              </a>
-              <a class="social-btn" href="https://x.com/satyamnaikpro" target="_blank" rel="noopener" title="X (Twitter)" aria-label="X">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
-              </a>
-            </div>
+            <div style="font-size:14px;font-weight:750;line-height:1.1;">Starr Health</div>
+            <div style="font-size:11px;color:var(--muted);">Claims Copilot · Mumbai (bom1)</div>
           </div>
+        </a>
 
-          <div class="footer-col">
-            <h4>Product</h4>
-            <a href="#features">Core Capabilities</a>
-            <a href="#architecture">System Architecture</a>
-            <a href="#benchmarks">Verified Benchmarks</a>
-            <button type="button" class="flink" onclick="openLoginModal()">Officer Workbench</button>
-          </div>
+        <div class="footer-nav">
+          <a href="#features">Features</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="https://github.com/satyamnaikpro/starr-health-claims-copilot" target="_blank" rel="noopener">GitHub</a>
+          <a href="/api/health" target="_blank" rel="noopener">API Health</a>
+        </div>
 
-          <div class="footer-col">
-            <h4>Resources</h4>
-            <a href="https://github.com/satyamnaikpro/starr-health-claims-copilot" target="_blank" rel="noopener">Source Repository</a>
-            <a href="https://github.com/satyamnaikpro/starr-health-claims-copilot#readme" target="_blank" rel="noopener">Documentation &amp; Demo</a>
-            <a href="/api/health" target="_blank" rel="noopener">API Health Status</a>
-            <a href="https://github.com/satyamnaikpro/starr-health-claims-copilot/blob/main/CHANGELOG.md" target="_blank" rel="noopener">M7 Changelog</a>
-          </div>
-
-          <div class="footer-col">
-            <h4>Contact</h4>
-            <a class="contact-item" href="mailto:satyam.naik.pro@gmail.com">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-              <span>satyam.naik.pro@gmail.com</span>
-            </a>
-            <a class="contact-item" href="https://www.linkedin.com/in/satyamnaik" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
-              <span>/in/satyamnaik</span>
-            </a>
-            <a class="contact-item" href="https://drive.google.com/file/d/1LF3uKIFwVSowjJJXY5fE8qPJS0xlHist/view?usp=drivesdk" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              <span>Resume (PDF) &nearr;</span>
-            </a>
-            <div class="contact-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <span>Satyam Naik</span>
-            </div>
-          </div>
+        <div class="social-row" aria-label="Contact">
+          <a class="social-btn" href="mailto:satyam.naik.pro@gmail.com" title="satyam.naik.pro@gmail.com" aria-label="Email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+          </a>
+          <a class="social-btn" href="https://github.com/satyamnaikpro" target="_blank" rel="noopener" title="GitHub (@satyamnaikpro)" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.6-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5z"/></svg>
+          </a>
+          <a class="social-btn" href="https://www.linkedin.com/in/satyamnaik" target="_blank" rel="noopener" title="LinkedIn (/in/satyamnaik)" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+          </a>
+          <a class="social-btn" href="https://x.com/satyamnaikpro" target="_blank" rel="noopener" title="X (@satyamnaikpro)" aria-label="X">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
+          </a>
+          <a class="social-btn" href="https://drive.google.com/file/d/1LF3uKIFwVSowjJJXY5fE8qPJS0xlHist/view?usp=drivesdk" target="_blank" rel="noopener" title="Resume (PDF)" aria-label="Resume">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </a>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2026 Starr Health Claims Copilot · All rights reserved.</span>
-        <div class="footer-badges">
-          <span class="chip" style="margin:0;">Region: bom1 / ap-south-1</span>
-          <span class="chip" style="margin:0;">India Data Residency</span>
-          <span class="chip" style="margin:0;">Zero LLM Math</span>
+        <span>&copy; 2026 Starr Health Claims Copilot · Satyam Naik</span>
+        <div class="legal-links">
+          <button type="button" onclick="openLegalModal('privacy')">Privacy Policy</button>
+          <button type="button" onclick="openLegalModal('terms')">Terms of Use</button>
         </div>
       </div>
     </footer>
+
+    <!-- Legal Page Modal (Privacy Policy / Terms of Use) -->
+    <div id="legalModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeLegalModal()">
+      <div class="legal-card" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+        <div class="modal-head">
+          <div class="modal-title" id="legalTitle">Privacy Policy</div>
+          <button class="close-btn" type="button" onclick="closeLegalModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="legal-body" id="legalBody"></div>
+      </div>
+    </div>
 
     <!-- Login Modal -->
     <div id="loginModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeLoginModal()">
@@ -698,6 +680,50 @@
       document.getElementById("loginModal").classList.add("hidden");
     }
 
+    function openLegalModal(kind) {
+      const title = document.getElementById("legalTitle");
+      const body = document.getElementById("legalBody");
+      if (kind === "terms") {
+        title.textContent = "Terms of Use";
+        body.innerHTML = `
+          <h3>1. Purpose</h3>
+          <p>Starr Health Claims Copilot is an evaluation prototype built for the India AI Open (Round 2, FDE Scale) challenge. It demonstrates automated document ingestion, deterministic policy rules adjudication, fraud signaling, and officer workflow auditing on synthetic claims data.</p>
+          <h3>2. Deterministic Adjudication &amp; Human Oversight</h3>
+          <p>All financial calculations (room rent caps, proportionate deductions, non-payable items, cataract sub-limits, waiting periods, and co-payments) execute strictly in deterministic code. Every automated decision remains subject to officer review and override with an immutable audit entry.</p>
+          <h3>3. Acceptable Use</h3>
+          <ul>
+            <li>Use the demo officer account strictly for evaluating the workbench and workflows.</li>
+            <li>Do not upload real patient medical records or sensitive personal data into this demo environment.</li>
+          </ul>
+          <h3>4. Contact</h3>
+          <p>For questions about this project, contact <a href="mailto:satyam.naik.pro@gmail.com" style="color:var(--accent);">satyam.naik.pro@gmail.com</a>.</p>
+        `;
+      } else {
+        title.textContent = "Privacy Policy";
+        body.innerHTML = `
+          <h3>1. Data Residency</h3>
+          <p>Application hosting and synthetic document storage are configured for the Mumbai, India region (<code>bom1</code> / <code>ap-south-1</code>) to align with India data-residency expectations.</p>
+          <h3>2. Synthetic Challenge Data</h3>
+          <p>All 60 claims, 286 scanned documents, and policy wordings loaded in this demo come from the public synthetic challenge dataset. No real patient health information (PHI) or personal identity documents are used.</p>
+          <h3>3. Cookies &amp; Local Storage</h3>
+          <ul>
+            <li><strong>Session cookie:</strong> A single signed <code>HttpOnly; SameSite=Lax</code> cookie is used only to keep officers authenticated in the workbench.</li>
+            <li><strong>Theme preference:</strong> Your Dark/Light mode choice is stored locally in your browser via <code>localStorage</code>.</li>
+            <li>No third-party tracking, advertising pixels, or analytics cookies are used.</li>
+          </ul>
+          <h3>4. Security &amp; Auditability</h3>
+          <p>API keys, core SOAP credentials, and secrets are loaded exclusively from environment variables and never exposed in client code or Git history. Officer overrides are recorded in a SHA-256 hash-chained audit trail.</p>
+          <h3>5. Contact</h3>
+          <p>For privacy or security inquiries, reach out to <a href="mailto:satyam.naik.pro@gmail.com" style="color:var(--accent);">satyam.naik.pro@gmail.com</a>.</p>
+        `;
+      }
+      document.getElementById("legalModal").classList.remove("hidden");
+    }
+
+    function closeLegalModal() {
+      document.getElementById("legalModal").classList.add("hidden");
+    }
+
     function fillDemoLogin() {
       document.getElementById("loginUser").value = "officer@starrhealth.local";
       document.getElementById("loginPass").value = "StarrDemo@2026";
@@ -707,6 +733,7 @@
       if (e.key === "Escape") {
         closeDocModal();
         closeLoginModal();
+        closeLegalModal();
       }
     });
 
