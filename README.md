@@ -64,10 +64,10 @@ python -m src.batch_run --out data/adjudications_60.json
 | Phase 3: Deterministic Rules Engine | Complete (live verified) | `POLICY_REGISTRY` + `evaluate_claim_rules` covering Clauses 1.3, 3.1, 3.2, 4.1, 4.2, 4.3, 5.1, 5.2, 6.1, 7.1 with exact calendar 24m math |
 | Phase 4: Fraud & Inconsistency Detection | Complete (live verified) | Clause 7.4 detector mapping to canonical `fraud_flags` (`duplicate_bill`, `impossible_dates`, `total_mismatch`, `name_age_mismatch`) |
 | Phase 5: LLM Reasoning & Audit Log | Complete (live verified) | Grounded synthesizer + clause guardrail, SHA-256 hash-chained `ImmutableAuditLog`, `ClaimsCopilotPipeline` E2E orchestrator |
-| Phase 6: Officer Workbench UI & API | Complete (live on Vercel) | Zero-dependency UI + REST API (`bom1` Mumbai), HttpOnly signed cookie auth, calculation breakdown table, clickable docs / `CLAIMS_FILE_BASE_URL` |
+| Phase 6: Officer Workbench UI & API | Complete (live on Vercel) | Zero-dependency UI + REST API (`bom1` Mumbai), HttpOnly signed cookie auth, collapsible sidebar, custom dropdowns, calculation breakdown table, `CLAIMS_FILE_BASE_URL` |
 | Phase 8: M7 Change Request (`v2` Rules) | Complete (live verified) | Date-versioned `v1`/`v2` (`2027-01-01`), day-care Cl. 4.1/4.2 bypass, non-network 15% co-pay (30% cap), exact `POST`/`GET /api/eval/claims`, UI network toggle |
-| Phase 9: M5 Source Links, G1 F1 & Chat | Complete (live verified) | `field_sources` click-to-preview modal links, `Avg TAT` KPI (`4.5s`), `98.0%` Macro Field F1, single-claim grounded `Ask Copilot` chat |
-| Phase 10: 60/60 Seed, Postgres & Hindi OCR | Complete (live verified) | All **60/60** claims pre-loaded (`approve: 23`, `partial: 21`, `query: 7`, `reject: 9`), optional Mumbai Postgres store, Devanagari/Hindi OCR normalizer, Dark/Light mode |
+| Phase 9: M2 Upload, M5 Source Links, G1 F1 & Exports | Complete (live verified) | `+ Create Claim` (`POST /api/claims/upload`), `field_sources` click-to-preview modal links, `Avg TAT` KPI (`19.19s`), `98.0%` Macro Field F1, `JSON` & print-ready `PDF` report exports |
+| Phase 10: 60/60 Seed, AI Assistant, Postgres & Hindi | Complete (live verified) | All **60/60** claims pre-loaded (`approve: 23`, `partial: 21`, `query: 7`, `reject: 9`), Gemini-style `Claims Assistant` (`POST /api/copilot/ask`) + quick-ask bar, optional Mumbai Postgres store, Devanagari/Hindi OCR normalizer, Dark/Light mode, Public Landing Page |
 
 ---
 
@@ -112,14 +112,14 @@ See [CHANGELOG.md](./CHANGELOG.md) for full M7 rollout safety details (in-flight
 
 ## 60-Second Evaluator Quick Tour
 
-1. Open **[https://starr-health-claims-copilot-phi.vercel.app](https://starr-health-claims-copilot-phi.vercel.app)** in a fresh **incognito** window.
-2. Sign in with **`officer@starrhealth.local`** / **`StarrDemo@2026`** (protected by signed `HttpOnly; SameSite=Lax` cookies).
-3. Inspect the **7 KPI cards** (`60` claims pre-loaded: `23` Approve · `21` Partial · `7` Query · `9` Reject · `Avg TAT` · `Audit Chain: VERIFIED`).
+1. Open **[https://starr-health-claims-copilot-phi.vercel.app](https://starr-health-claims-copilot-phi.vercel.app)** in a fresh **incognito** window to view the public **Landing Page** (benchmarks, architecture, Privacy Policy / Terms modal).
+2. Click **`Sign in`** and enter **`officer@starrhealth.local`** / **`StarrDemo@2026`** (protected by signed `HttpOnly; SameSite=Lax` cookies).
+3. Inspect the **KPI Bar** (`60` claims pre-loaded: `23` Approve · `21` Partial · `7` Query · `9` Reject · `Avg TAT: 19.19s` vs 4-day SLA · `Audit Chain: VERIFIED`).
 4. Click **`CLM008`** (planted `total_mismatch` fraud) or **`CLM016`** (planted `impossible_dates` fraud):
-   - Click any **Source Page** pill to open the real PDF/JPG inside the **in-app preview modal card** (served from Mumbai `ap-south-1` storage).
-   - Inspect the **Deterministic Calculation Breakdown** table and cited clauses.
-   - Ask **`Ask Copilot`** (*"Why this payout?"* / *"Any fraud flags?"*).
-5. Toggle **Light / Dark Mode** in the top bar right, and switch sidebar tabs (**Fraud Alerts**, **Audit Log**, **Policy Rules v1/v2**).
+   - Click any **Source Page** link (`scan_01.pdf`, `IMG_5569.jpg`, etc.) to open the real PDF/JPG inside the **in-app preview modal** (with `Download` & `Open in tab`), served from Mumbai `ap-south-1` storage.
+   - Inspect the **Deterministic Calculation Breakdown** table, cited clauses, and export **`JSON`** or print-ready **`PDF`** reports.
+   - Use the **Claims AI Quick-Ask bar** above the queue or click the **Robot icon** in the top bar for the full Gemini-style **Claims Assistant** (`POST /api/copilot/ask`).
+5. Click **`+ Create Claim`** in the sidebar to upload new PDF/image/text claims (`POST /api/claims/upload`), toggle **Light / Dark Mode**, or switch tabs (**Fraud Alerts**, **Audit Log**, **Policy Rules v1/v2**).
 
 ### Walkthrough Answers
 - **What stayed out of the LLM and why?** All financial math & eligibility (Cl. `1.3`, `3.1`, `3.2`, `4.1`–`4.3`, `5.1`, `5.2`, `6.1`, and M7 `v2` day-care / non-network co-pay) run deterministically in `src/rules/engine.py`. LLMs only transcribe documents and optionally rephrase explanations (verified by a strict clause-citation guardrail).
@@ -132,6 +132,6 @@ See [CHANGELOG.md](./CHANGELOG.md) for full M7 rollout safety details (in-flight
 
 | Date | Tool / Model | Purpose | Human Verification |
 |---|---|---|---|
-| 2026-12-25 | Antigravity (Gemini) | Built Phase 3 rules engine, Phase 4 fraud detector, Phase 5 reasoning/audit log/pipeline, Phase 6 Officer Workbench UI & API, Phase 7 batch runner & Dockerfile, full audit & secret scrub | Verified `smoke_test.py` (10/10 pass), zero hardcoded secrets, full 20-claim eval diff |
-| 2026-12-25 | Antigravity (Gemini) | Built Phase 1 SOAP adapter & claims loader and Phase 2 async ingestion, 3-tier dedup, and extractor | Verified `smoke_test.py` (7/7 pass) and synced `TASKS.md`, `README.md`, `ARCHITECTURE.md` |
-| 2026-12-25 | Antigravity (Gemini) | Bootstrapped `AGENTS.md`, `TASKS.md`, `ARCHITECTURE.md`, project scaffold, and `sandbox/` test harness | Verified policy PDFs, `gold_set_20.json`, and ran `smoke_test.py` + `run_evals.py` |
+| 2026-12-27 | Antigravity (Gemini) | Batch-processed all 60/60 claims (`seed_decisions.json`), added Supabase `ap-south-1` storage uploader, `PostgresStore`, Devanagari/Hindi OCR normalizer, `+ Create Claim` (`POST /api/claims/upload`), Gemini-style `Claims Assistant` (`POST /api/copilot/ask`), JSON/PDF exports, Landing Page & full UI polish | Verified `smoke_test.py` (`12/12` pass), live Vercel E2E (`POST/GET /api/eval/claims`, `POST /api/claims/upload`, `POST /api/copilot/ask`), zero secrets in Git history |
+| 2026-12-26 | Antigravity (Gemini) | Upgraded SOAP adapter to live Core v1 contract, calibrated `GeminiVisionOCRProvider` on real scans (`20/20` gold-set decision, `INR 0.10` MAE), implemented M7 `v1`/`v2` rules (`2027-01-01` cutover), deployed to Vercel `bom1` | Verified `run_evals.py --m7` (`6/6` exact, `INR 0.00` MAE), `run_evals.py --fields` (`98.0%` Macro F1), and live CloudFront SOAP |
+| 2026-12-25 | Antigravity (Gemini) | Bootstrapped repo (`AGENTS.md`, `TASKS.md`, `ARCHITECTURE.md`, `sandbox/`), built Phases 1–7 (SOAP adapter, async ingestion, 3-tier dedup, deterministic rules, fraud signals, audit log, Workbench UI/API, Dockerfile) | Verified `smoke_test.py` (`10/10` pass), zero hardcoded secrets, full 20-claim eval diff |

@@ -24,8 +24,10 @@ flowchart LR
 
 - **Data Layout**:
   - `data/` *(local, git-ignored & `.vercelignore`d)*: `claims/CLM001..CLM060/` (286 PDFs/JPGs), `policies/`, `claims_index.json`, `gold_set_20.json`, `ocr_cache/` (SHA-256 cached OCR text), `soap_cache.json`, `audit_log.jsonl`.
-  - Root `claims_index.json`, `gold_set_20.json`, `policies/`: committed metadata copies used by Vercel serverless (`bom1`) and CI/sandbox tests.
-- `api/index.py` & `vercel.json`: Vercel Python 3.12 entrypoint (`bom1` Mumbai) with `__path` rewrite restoration and `SYNC_EVAL_HOOK=true` + `/tmp` persistence.
+  - Root `claims_index.json`, `gold_set_20.json`, `seed_decisions.json`, `policies/`: committed metadata & pre-adjudicated snapshot used by Vercel serverless (`bom1`) and CI/sandbox tests.
+- `api/index.py`, `vercel.json`, `docker-compose.yml`: Vercel Python 3.12 entrypoint (`bom1` Mumbai) with `__path` rewrite restoration, writable `/tmp` paths, `SYNC_EVAL_HOOK=true`, and optional on-prem Docker Compose stack.
+- `src/storage/postgres_store.py`: Optional zero-dependency-fallback PostgreSQL store (`DATABASE_URL` in Mumbai `ap-south-1`) for durable audit events and eval/upload job persistence across cold starts.
+- `src/adapters/upload_supabase.py`: Zero-dependency uploader syncing `data/claims/` (286 scans) to Supabase Mumbai (`ap-south-1`) storage.
 - `src/config.py`: Env-driven `AppConfig` & `SOAPConfig` with zero-dependency `.env` loader and `resolve_data_path()` fallback.
 - `src/adapters/soap/`: Core v1 `SOAPClient` (`POST /core`, `SOAPAction`, `Login`, `GetPolicy`, idempotent `SubmitClaimDecision`, `GetClaimStatus`, single-flight session refresh, retry/backoff, circuit breaker, TTL cache), `MemberProfile`, and typed SOAP exceptions.
 - `src/adapters/claims_loader.py` & `data_sync.py`: `claims_index.json` / `gold_set_20.json` loaders and resumable Drive sync helper.
@@ -52,18 +54,24 @@ flowchart LR
   - `audit_log.py`: Thread-safe append-only JSONL `ImmutableAuditLog` with SHA-256 hash chaining and `verify_integrity()`.
 - `src/pipeline.py`: `ClaimsCopilotPipeline` end-to-end orchestrator (SOAP → Rules → Fraud → Reasoning → Audit Log) + `record_officer_override()`.
 
-- `src/api/server.py` & `src/ui/index.html`: Zero-dependency Officer Workbench REST API + UI with HMAC-signed `HttpOnly; SameSite=Lax` session cookies, claims queue/filter, detail pane (`rules_version`, `claim_type`, `network` selector + re-run), officer override form, live audit chain verification, and M7 test hook (`POST /api/eval/claims`, `GET /api/eval/claims`, `GET /api/eval/claims/{claim_id}`).
+- `src/api/server.py` & `src/ui/index.html`: Zero-dependency Officer Workbench REST API + UI featuring:
+  - Public Landing Page + Privacy Policy / Terms modal (`#legalModal`)
+  - HMAC-signed `HttpOnly; SameSite=Lax` session auth
+  - Collapsible sidebar (`+ Create Claim` → `POST /api/claims/upload` & `GET /api/claims/upload/{claim_id}`)
+  - Claims queue with custom themed dropdowns, `field_sources` click-to-preview modal, `JSON` & print-ready `PDF` report exports, M7 `network` toggle (`POST /api/claims/{claim_id}/network`), officer overrides, and live audit chain verification
+  - Gemini-style **Claims Assistant** + inline queue quick-ask bar (`POST /api/copilot/ask` grounded strictly on deterministic facts)
+  - Exact M7 test hook (`POST /api/eval/claims`, `GET /api/eval/claims`, `GET /api/eval/claims/{claim_id}`).
 
 ---
 
-## 3. Core Data Model (Draft)
+## 3. Core Data Model
 
 - **MemberProfile** (from SOAP): `policy_number`, `plan_name` (`Starr Smart Health` | `Starr Family Floater` | `Starr Senior Care`), `age`, `sum_insured`, `first_policy_start_date`.
-- **ClaimBundle**: `claim_id`, `policy_number`, `files[]`, `dedup_pages[]`, `extracted_entities`.
+- **ClaimBundle**: `claim_id`, `policy_number`, `files[]`, `dedup_pages[]`, `extracted_entities`, `field_sources{}`.
 - **ExtractedEntities**: `patient_name`, `hospital_name`, `admission_date`, `discharge_date`, `diagnosis`, `is_accident`, `room_type` (`normal` | `icu`), `room_rent_per_day`, `days`, `line_items[]`, `total_billed`.
-- **RuleEvaluation**: `waiting_period_ok`, `non_payable_deductions`, `proportionate_deduction`, `cataract_sublimit_applied`, `copay_amount`, `payable_amount`, `cited_clauses[]`, `calculation_trace[]`.
-- **FraudSignals**: `duplicate_pages[]`, `inconsistencies[]`, `tampering_flags[]`, `severity` (`none` | `query` | `reject`).
-- **AdjudicationResult**: `claim_id`, `decision` (`approve` | `partial` | `reject` | `query`), `payable_amount`, `reason`, `policy_clauses[]`, `audit_id`.
+- **RuleEvaluation**: `rules_version` (`v1` | `v2`), `claim_type` (`inpatient` | `daycare`), `network` (`true` | `false` | `null`), `waiting_period_ok`, `non_payable_deductions`, `proportionate_deduction`, `cataract_sublimit_applied`, `copay_amount`, `payable_amount`, `cited_clauses[]`, `calculation_trace[]`.
+- **FraudSignals**: `duplicate_pages[]`, `inconsistencies[]`, `tampering_flags[]`, `severity` (`none` | `query` | `reject`), `fraud_flags[]`.
+- **AdjudicationResult**: `claim_id`, `decision` (`approve` | `partial` | `reject` | `query`), `payable_amount`, `rules_version`, `claim_type`, `reason`, `policy_clauses[]`, `audit_id`.
 
 ---
 

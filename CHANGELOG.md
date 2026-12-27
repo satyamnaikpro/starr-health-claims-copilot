@@ -4,6 +4,21 @@ All notable scope changes and rule-version updates are documented here.
 
 ---
 
+## [v2.1 — Workbench, Multi-File Upload, Claims Assistant & Exports] — 2026-12-27
+
+### Added & Improved
+1. **Multi-File Claim Upload (`M2`)**:
+   - Added `POST /api/claims/upload` & `GET /api/claims/upload/{claim_id}` (authenticated, `/tmp`-compatible on Vercel serverless) plus the **`+ Create Claim`** modal in the sidebar so officers can upload multiple PDFs, images, or text scans end-to-end.
+2. **Gemini-Style Claims Assistant (`Bonus`)**:
+   - Added `POST /api/copilot/ask` synthesizing natural-language answers via `gemini-3.1-flash-lite` (with automatic deterministic fallback) strictly grounded on deterministic rules and portfolio facts.
+   - Added a compact **Claims AI quick-ask bar** above the queue, a topbar **Robot toggle**, bottom-up chat bubbles with typing indicator & typewriter reveal, `Copy`, `Clear`, and 3-dot `Delete`.
+3. **60/60 Seed Snapshot, Mumbai Storage & Bonus Adapters**:
+   - Pre-loaded all 60 claims (`seed_decisions.json`), uploaded all 286 scans to Supabase Mumbai (`ap-south-1`), added `PostgresStore` (`src/storage/postgres_store.py`), and added Devanagari/Hindi OCR term normalization (`src/ingestion/extractor.py`).
+4. **UI/UX, Exports & Public Landing Page**:
+   - Added public landing page with SVG logo/favicon, Privacy Policy & Terms modal, Dark/Light mode, collapsible sidebar, custom themed `.cselect` dropdowns, in-app PDF/image preview modal with `Download`, and `JSON` + print-ready `PDF` adjudication report exports.
+
+---
+
 ## [M7 — Rules v2] — 2026-12-26
 
 ### What Changed
