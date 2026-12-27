@@ -193,7 +193,7 @@
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar-ai { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .topbar-ai:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); filter: none; }
-    .gemini-stage { display: flex; flex-direction: column; height: calc(100vh - 110px); min-height: 480px; border-radius: var(--radius); border: 1px solid var(--border); background: radial-gradient(560px 320px at 50% 42%, rgba(56,189,248,.10), transparent 72%), var(--surface); overflow: hidden; }
+    .gemini-stage { position: relative; display: flex; flex-direction: column; height: calc(100vh - 110px); min-height: 480px; border-radius: var(--radius); border: 1px solid var(--border); background: radial-gradient(560px 320px at 50% 42%, rgba(56,189,248,.10), transparent 72%), var(--surface); overflow: hidden; }
     .gemini-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 20px; text-align: center; }
     .gemini-hero h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 600; letter-spacing: -.02em; margin: 0 0 22px; color: var(--text); }
     .gemini-pill { width: 100%; max-width: 660px; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border-strong); box-shadow: 0 12px 34px rgba(0,0,0,.22); }
@@ -640,7 +640,7 @@
     <div class="main">
       <div class="topbar" style="justify-content:flex-end;">
         <div style="display:flex;gap:8px;align-items:center;">
-          <button id="topbarAiBtn" type="button" class="secondary topbar-ai" onclick="switchTab('copilot')" style="width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:9px;" title="Claims Assistant (AI)" aria-label="Claims Assistant">
+          <button id="topbarAiBtn" type="button" class="secondary topbar-ai" onclick="toggleCopilotTab()" style="width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:9px;" title="Toggle Claims Assistant (AI)" aria-label="Claims Assistant">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/><path d="M9 17.5h6"/></svg>
           </button>
           <button id="themeToggleBtn" class="secondary" type="button" onclick="toggleTheme()" style="width:36px;height:36px;padding:0;display:grid;place-items:center;" title="Switch Light / Dark mode" aria-label="Toggle theme"></button>
@@ -743,12 +743,10 @@
         <!-- Tab: Dedicated Gemini-Style Claims Assistant -->
         <div id="tabCopilot" class="hidden">
           <div class="gemini-stage">
-            <div id="copilotTopActions" class="hidden" style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <button type="button" class="close-btn" onclick="switchTab('queue')" title="Close &amp; return to Claims Queue" aria-label="Close Claims Assistant" style="position:absolute;top:11px;right:14px;z-index:5;">&times;</button>
+            <div id="copilotTopActions" class="hidden" style="padding:11px 56px 11px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span style="font-size:12px;font-weight:600;color:var(--muted);">Claims Assistant · Grounded on deterministic facts</span>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <button type="button" class="secondary" style="padding:4px 10px;font-size:11.5px;border-radius:8px;" onclick="switchTab('queue')">Back to Queue</button>
-                <button id="copilotClearBtn" type="button" style="padding:4px 10px;font-size:11.5px;border-radius:8px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.28);" onclick="clearCopilotFeed()">Clear chat</button>
-              </div>
+              <button id="copilotClearBtn" type="button" style="padding:4px 10px;font-size:11.5px;border-radius:8px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.28);" onclick="clearCopilotFeed()">Clear chat</button>
             </div>
 
             <div id="copilotHero" class="gemini-hero">
@@ -1281,6 +1279,10 @@
         if (sf) { sf.classList.remove("open"); document.getElementById("statusFilterMenu").classList.add("hidden"); }
       }
     });
+
+    function toggleCopilotTab() {
+      switchTab(activeTab === "copilot" ? "queue" : "copilot");
+    }
 
     function switchTab(tab) {
       activeTab = tab;
