@@ -296,7 +296,7 @@
     .badge.reject { background: rgba(239,68,68,.16); color: #f87171; }
     .badge.query { background: rgba(168,85,247,.16); color: #c084fc; }
     .badge.pending { background: rgba(148,163,184,.16); color: var(--muted); }
-    .chip { display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; color: var(--text); }
+    .chip { display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 6px; background: var(--surface-2); font-size: 11px; color: var(--text); }
 
     .doc-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 6px; }
     .doc-tile { padding: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; display: flex; flex-direction: column; transition: border-color .15s, transform .12s; width: 100%; }
@@ -1583,26 +1583,26 @@
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;">
-          <div style="padding:7px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);">
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;">
+          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2);">
             <div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Billed</div>
             <div style="font-size:13.5px;font-weight:700;">${totalBilledVal != null ? "INR " + totalBilledVal.toLocaleString() : "-"}</div>
           </div>
-          <div style="padding:7px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);">
+          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2);">
             <div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Deducted</div>
             <div style="font-size:13.5px;font-weight:700;color:#f87171;">${deductedTotal != null ? "-INR " + deductedTotal.toLocaleString() : "-"}</div>
           </div>
-          <div style="padding:7px 9px;border-radius:8px;background:var(--accent-dim);border:1px solid rgba(56,189,248,.3);">
+          <div style="padding:8px 10px;border-radius:8px;background:var(--accent-dim);">
             <div style="font-size:10px;color:var(--accent);text-transform:uppercase;">Payable</div>
             <div style="font-size:13.5px;font-weight:800;">${c.payable_amount != null ? "INR " + Number(c.payable_amount).toLocaleString() : "Pending"}</div>
           </div>
-          <div style="padding:7px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);">
+          <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2);">
             <div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Hospital</div>
             <div style="font-size:13px;font-weight:700;color:${netColor};">${netLabel}</div>
           </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;border-radius:8px;background:var(--surface-2);margin-bottom:12px;font-size:12.5px;">
           <div style="min-width:0;"><strong>Reason:</strong> ${c.reason || "-"}</div>
           <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">${clauses}${flagChips}</div>
         </div>
