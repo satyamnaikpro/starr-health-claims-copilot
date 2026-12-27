@@ -110,12 +110,17 @@
     .feat-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
     .feat-card h3 { margin: 0 0 7px; font-size: 14.5px; }
     .feat-card p { margin: 0; font-size: 12.8px; color: var(--muted); line-height: 1.55; }
-    .flow-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .flow-step { flex: 1; min-width: 140px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; }
-    .flow-step strong { display: block; font-size: 12.5px; margin-bottom: 3px; }
-    .flow-step span { font-size: 11px; color: var(--muted); }
-    .flow-arrow { color: var(--accent); font-weight: 800; font-size: 18px; }
-    @media (max-width: 780px) { .flow-arrow { display: none; } }
+    .flow-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; position: relative; }
+    .flow-row::before { content: ""; position: absolute; top: 34px; left: 8%; right: 8%; height: 1px; background: var(--irid); opacity: .45; z-index: 0; }
+    @media (max-width: 960px) { .flow-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .flow-row::before { display: none; } }
+    @media (max-width: 560px) { .flow-row { grid-template-columns: 1fr; } }
+    .flow-step { position: relative; z-index: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; transition: border-color .16s, transform .16s; }
+    .flow-step::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--irid); opacity: .75; }
+    .flow-step:hover { border-color: var(--border-strong); transform: translateY(-3px); }
+    .flow-num { width: 32px; height: 32px; border-radius: 10px; background: var(--irid-soft); color: #09090b; font-size: 12px; font-weight: 800; display: grid; place-items: center; letter-spacing: .02em; }
+    .flow-step strong { font-size: 13.5px; letter-spacing: -.01em; color: var(--text); }
+    .flow-step span { font-size: 11.8px; color: var(--muted); line-height: 1.5; }
+    .flow-tag { margin-top: auto; padding-top: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
     .site-footer { margin-top: 24px; border-top: 1px solid var(--border); background: var(--sidebar); }
     .footer-inner { max-width: 1120px; margin: 0 auto; padding: 26px 24px 18px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
     .footer-nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
@@ -340,18 +345,43 @@
       </section>
 
       <section id="architecture" class="land-sec">
-        <h2>System Architecture</h2>
-        <p class="sub">Decoupled multi-system pipeline hosted in Mumbai (<code>bom1</code> / <code>ap-south-1</code>) with Docker Compose on-prem support.</p>
+        <div class="eyebrow">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Pipeline Flow
+        </div>
+        <h2 style="font-size:clamp(26px,3.2vw,36px);text-transform:uppercase;letter-spacing:-.03em;margin-bottom:8px;"><span class="hero-grad">System</span> Architecture</h2>
+        <p class="sub">Five decoupled stages hosted in Mumbai (<code>bom1</code> / <code>ap-south-1</code>) with Docker Compose on-prem support.</p>
         <div class="flow-row">
-          <div class="flow-step"><strong>1. Ingestion Queue</strong><span>PDF / JPG / Hindi OCR + 3-tier dedup</span></div>
-          <div class="flow-arrow">&rarr;</div>
-          <div class="flow-step"><strong>2. Core v1 SOAP</strong><span>Session refresh, cache &amp; idempotency</span></div>
-          <div class="flow-arrow">&rarr;</div>
-          <div class="flow-step"><strong>3. Rules + Fraud</strong><span>Deterministic math &amp; Cl. 7.4 flags</span></div>
-          <div class="flow-arrow">&rarr;</div>
-          <div class="flow-step"><strong>4. Officer Workbench</strong><span>Source modal, chat &amp; overrides</span></div>
-          <div class="flow-arrow">&rarr;</div>
-          <div class="flow-step"><strong>5. Audit &amp; Evals</strong><span>Hash-chained log &amp; test hook</span></div>
+          <div class="flow-step">
+            <div class="flow-num">01</div>
+            <strong>Ingestion Queue</strong>
+            <span>PDF, JPG &amp; handwritten Hindi OCR with 3-tier deduplication.</span>
+            <div class="flow-tag">Async · SHA-256</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">02</div>
+            <strong>Core v1 SOAP</strong>
+            <span>Single-flight session refresh, TTL cache, retries &amp; idempotency.</span>
+            <div class="flow-tag">2–6s Resilient</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">03</div>
+            <strong>Rules + Fraud</strong>
+            <span>Deterministic math, v1/v2 cutover &amp; Clause 7.4 fraud signals.</span>
+            <div class="flow-tag">Zero LLM Math</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">04</div>
+            <strong>Officer Workbench</strong>
+            <span>Source previews, Ask Copilot Q&amp;A, uploads &amp; overrides.</span>
+            <div class="flow-tag">Human-in-Loop</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">05</div>
+            <strong>Audit &amp; Evals</strong>
+            <span>Hash-chained immutable log, exports &amp; automated eval hook.</span>
+            <div class="flow-tag">100% Cited</div>
+          </div>
         </div>
       </section>
 
@@ -411,9 +441,6 @@
           </a>
           <a class="social-btn" href="https://x.com/satyamnaikpro" target="_blank" rel="noopener" title="X (@satyamnaikpro)" aria-label="X">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
-          </a>
-          <a class="social-btn" href="https://drive.google.com/file/d/1LF3uKIFwVSowjJJXY5fE8qPJS0xlHist/view?usp=drivesdk" target="_blank" rel="noopener" title="Resume (PDF)" aria-label="Resume">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           </a>
         </div>
       </div>
