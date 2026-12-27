@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14l15 6v12c0 10-6.5 18-15 22-8.5-4-15-12-15-22V20l15-6z' fill='%2306101f' opacity='.92'/%3E%3Cpath d='M32 23v18M23 32h18' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
+      color-scheme: dark;
       --bg: #07080a; --sidebar: #0b0d11; --surface: #101218; --surface-2: #171a22;
       --surface-hover: #1e222d; --border: rgba(255,255,255,.085); --border-strong: rgba(255,255,255,.15);
       --text: #f4f4f5; --muted: #98a0ad; --accent: #67e8f9; --accent-dim: rgba(103,232,249,.11);
@@ -19,6 +20,7 @@
       --radius: 14px;
     }
     [data-theme="light"] {
+      color-scheme: light;
       --bg: #f6f7f9; --sidebar: #ffffff; --surface: #ffffff; --surface-2: #f1f3f6;
       --surface-hover: #e6e9ef; --border: rgba(15,23,42,.09); --border-strong: rgba(15,23,42,.16);
       --text: #09090b; --muted: #52525b; --accent: #0891b2; --accent-dim: rgba(8,145,178,.09);
@@ -46,6 +48,16 @@
     button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-weight: 550; }
     button.secondary:hover { background: var(--surface-hover); filter: none; }
     input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px; font-family: inherit; outline: none; transition: border-color .15s; }
+    select { appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a0ad' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+    select option { background: var(--surface); color: var(--text); }
+    .cselect { position: relative; min-width: 155px; flex-shrink: 0; }
+    .cselect-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; transition: border-color .15s; }
+    .cselect-btn:hover, .cselect.open .cselect-btn { border-color: var(--accent); background: var(--input-bg); filter: none; }
+    .cselect-menu { position: absolute; right: 0; top: calc(100% + 6px); width: 100%; min-width: 168px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 11px; padding: 5px; box-shadow: 0 16px 40px rgba(0,0,0,.45); z-index: 85; }
+    .cselect-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 7px; background: transparent; border: none; color: var(--text); font-size: 12.5px; font-weight: 500; text-align: left; cursor: pointer; }
+    .cselect-opt:hover { background: var(--surface-2); filter: none; }
+    .cselect-opt.active { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+    .topbar-ai.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     label { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin: 10px 0 4px; }
 
@@ -604,10 +616,6 @@
           <span class="nav-txt">Claims Queue</span>
           <span class="nav-count" id="navTotal">60</span>
         </button>
-        <button class="nav-btn" id="navCopilot" onclick="switchTab('copilot')" title="Claims Assistant (AI)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/><path d="M9 17.5h6"/></svg>
-          <span class="nav-txt">Claims Assistant</span>
-        </button>
         <button class="nav-btn" id="navFraud" onclick="switchTab('fraud')" title="Fraud Alerts">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span class="nav-txt">Fraud Alerts</span>
@@ -626,10 +634,9 @@
 
     <div class="main">
       <div class="topbar" style="justify-content:flex-end;">
-        <div style="display:flex;gap:10px;align-items:center;">
-          <button type="button" class="topbar-ai" onclick="switchTab('copilot')" title="Open Claims Assistant from any tab">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/></svg>
-            <span>Ask Claims AI</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="topbarAiBtn" type="button" class="secondary topbar-ai" onclick="switchTab('copilot')" style="width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:9px;" title="Claims Assistant (AI)" aria-label="Claims Assistant">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/><path d="M9 17.5h6"/></svg>
           </button>
           <button id="themeToggleBtn" class="secondary" type="button" onclick="toggleTheme()" style="width:36px;height:36px;padding:0;display:grid;place-items:center;" title="Switch Light / Dark mode" aria-label="Toggle theme"></button>
           <div class="profile-wrap" id="profileWrap">
@@ -681,14 +688,21 @@
           <div class="card list-card">
             <div class="filters" style="border-top-left-radius:var(--radius);border-top-right-radius:var(--radius);">
               <input id="searchBox" placeholder="Search claim ID or policy..." oninput="renderTable()" />
-              <select id="statusFilter" onchange="renderTable()" style="max-width:155px;">
-                <option value="">All decisions</option>
-                <option value="approve">Approve</option>
-                <option value="partial">Partial</option>
-                <option value="query">Query (Cl. 7.4)</option>
-                <option value="reject">Reject</option>
-                <option value="pending">Pending</option>
-              </select>
+              <div class="cselect" id="statusFilterWrap">
+                <input type="hidden" id="statusFilter" value="" />
+                <button type="button" class="cselect-btn" onclick="toggleStatusMenu(event)">
+                  <span id="statusFilterLabel">All decisions</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="statusFilterMenu" class="cselect-menu hidden">
+                  <button type="button" class="cselect-opt active" data-val="" onclick="setStatusFilter('', 'All decisions')"><span>All decisions</span></button>
+                  <button type="button" class="cselect-opt" data-val="approve" onclick="setStatusFilter('approve', 'Approve')"><span>Approve</span></button>
+                  <button type="button" class="cselect-opt" data-val="partial" onclick="setStatusFilter('partial', 'Partial')"><span>Partial</span></button>
+                  <button type="button" class="cselect-opt" data-val="query" onclick="setStatusFilter('query', 'Query (Cl. 7.4)')"><span>Query (Cl. 7.4)</span></button>
+                  <button type="button" class="cselect-opt" data-val="reject" onclick="setStatusFilter('reject', 'Reject')"><span>Reject</span></button>
+                  <button type="button" class="cselect-opt" data-val="pending" onclick="setStatusFilter('pending', 'Pending')"><span>Pending</span></button>
+                </div>
+              </div>
             </div>
             <div class="table-wrap">
               <table>
@@ -1200,9 +1214,33 @@
       if (m) m.classList.add("hidden");
     }
 
+    function toggleStatusMenu(e) {
+      if (e) e.stopPropagation();
+      const wrap = document.getElementById("statusFilterWrap");
+      const menu = document.getElementById("statusFilterMenu");
+      wrap.classList.toggle("open");
+      menu.classList.toggle("hidden");
+    }
+
+    function setStatusFilter(val, label, skipRender = false) {
+      document.getElementById("statusFilter").value = val;
+      document.getElementById("statusFilterLabel").textContent = label;
+      document.querySelectorAll("#statusFilterMenu .cselect-opt").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-val") === val);
+      });
+      document.getElementById("statusFilterWrap").classList.remove("open");
+      document.getElementById("statusFilterMenu").classList.add("hidden");
+      if (!skipRender) renderTable();
+    }
+
     document.addEventListener("click", (e) => {
       const wrap = document.getElementById("profileWrap");
       if (wrap && !wrap.contains(e.target)) closeProfileMenu();
+      const sf = document.getElementById("statusFilterWrap");
+      if (sf && !sf.contains(e.target)) {
+        sf.classList.remove("open");
+        document.getElementById("statusFilterMenu").classList.add("hidden");
+      }
     });
 
     document.addEventListener("keydown", (e) => {
@@ -1212,12 +1250,19 @@
         closeLegalModal();
         closeUploadModal();
         closeProfileMenu();
+        const sf = document.getElementById("statusFilterWrap");
+        if (sf) { sf.classList.remove("open"); document.getElementById("statusFilterMenu").classList.add("hidden"); }
       }
     });
 
     function switchTab(tab) {
       activeTab = tab;
-      ["navQueue", "navCopilot", "navFraud", "navAudit", "navPolicies"].forEach(id => document.getElementById(id).classList.remove("active"));
+      ["navQueue", "navFraud", "navAudit", "navPolicies"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      const aiBtn = document.getElementById("topbarAiBtn");
+      if (aiBtn) aiBtn.classList.toggle("active", tab === "copilot");
       document.getElementById("tabQueue").classList.add("hidden");
       document.getElementById("tabCopilot").classList.add("hidden");
       document.getElementById("tabAudit").classList.add("hidden");
@@ -1227,10 +1272,10 @@
       if (tab === "queue" || tab === "fraud") {
         document.getElementById(tab === "queue" ? "navQueue" : "navFraud").classList.add("active");
         document.getElementById("tabQueue").classList.remove("hidden");
-        document.getElementById("statusFilter").value = tab === "fraud" ? "query" : "";
+        if (tab === "fraud") setStatusFilter("query", "Query (Cl. 7.4)", true);
+        else setStatusFilter("", "All decisions", true);
         renderTable();
       } else if (tab === "copilot") {
-        document.getElementById("navCopilot").classList.add("active");
         document.getElementById("tabCopilot").classList.remove("hidden");
         setTimeout(() => document.getElementById("copilotInput").focus(), 40);
       } else if (tab === "audit") {
