@@ -8,28 +8,28 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #07080a; --sidebar: #0b0d11; --surface: #101218; --surface-2: #171a22;
-      --surface-hover: #1e222d; --border: rgba(255,255,255,.085); --border-strong: rgba(255,255,255,.15);
-      --text: #f4f4f5; --muted: #98a0ad; --accent: #67e8f9; --accent-dim: rgba(103,232,249,.11);
-      --mint: #86efac; --mint-ink: #07120c;
-      --irid: linear-gradient(108deg, #86efac 0%, #67e8f9 48%, #c4b5fd 100%);
-      --irid-soft: linear-gradient(135deg, #d9f99d 0%, #cffafe 46%, #e9d5ff 100%);
-      --approve: #4ade80; --partial: #fbbf24; --reject: #f87171; --query: #c4b5fd;
-      --topbar-bg: rgba(11,13,17,.80); --input-bg: #0d0f14; --th-bg: #12151d;
-      --stroke-color: rgba(255,255,255,.32);
+      --bg: #0b0c10; --sidebar: #0e1015; --surface: #13161d; --surface-2: #1a1e27;
+      --surface-hover: #212632; --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.14);
+      --text: #eceef2; --muted: #8b93a3; --accent: #5fa8bd; --accent-dim: rgba(95,168,189,.11);
+      --mint: #46866b; --mint-ink: #f4faf7;
+      --irid: linear-gradient(108deg, #6ba88e 0%, #639eb5 50%, #988ec4 100%);
+      --irid-soft: linear-gradient(135deg, #c9ded5 0%, #c8dde6 48%, #d7d0e8 100%);
+      --approve: #52a37a; --partial: #c99245; --reject: #c95f63; --query: #987ec9;
+      --topbar-bg: rgba(14,16,21,.84); --input-bg: #101218; --th-bg: #151820;
+      --stroke-color: rgba(255,255,255,.26);
       --radius: 14px;
     }
     [data-theme="light"] {
       color-scheme: light;
-      --bg: #f6f7f9; --sidebar: #ffffff; --surface: #ffffff; --surface-2: #f1f3f6;
-      --surface-hover: #e6e9ef; --border: rgba(15,23,42,.09); --border-strong: rgba(15,23,42,.16);
-      --text: #09090b; --muted: #52525b; --accent: #0891b2; --accent-dim: rgba(8,145,178,.09);
-      --mint: #4ade80; --mint-ink: #052e16;
-      --irid: linear-gradient(108deg, #16a34a 0%, #0891b2 48%, #7c3aed 100%);
-      --irid-soft: linear-gradient(135deg, #dcfce7 0%, #e0f2fe 46%, #ede9fe 100%);
-      --approve: #16a34a; --partial: #d97706; --reject: #dc2626; --query: #7c3aed;
-      --topbar-bg: rgba(255,255,255,.88); --input-bg: #f8fafc; --th-bg: #f4f6f9;
-      --stroke-color: rgba(15,23,42,.28);
+      --bg: #f4f5f7; --sidebar: #ffffff; --surface: #ffffff; --surface-2: #eceef2;
+      --surface-hover: #e2e5eb; --border: rgba(20,23,31,.085); --border-strong: rgba(20,23,31,.15);
+      --text: #14171f; --muted: #5b6270; --accent: #3d7a8c; --accent-dim: rgba(61,122,140,.09);
+      --mint: #3a755c; --mint-ink: #ffffff;
+      --irid: linear-gradient(108deg, #3a755c 0%, #3d7a8c 50%, #695c99 100%);
+      --irid-soft: linear-gradient(135deg, #d7e5df 0%, #d6e3ea 48%, #e0dced 100%);
+      --approve: #2f7a55; --partial: #a67228; --reject: #b34448; --query: #6d55a3;
+      --topbar-bg: rgba(255,255,255,.90); --input-bg: #f7f8fa; --th-bg: #f3f4f7;
+      --stroke-color: rgba(20,23,31,.24);
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
@@ -291,10 +291,10 @@
 
     .detail-card { max-height: calc(100vh - 190px); overflow-y: auto; padding: 20px 22px; }
     .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-    .badge.approve { background: rgba(34,197,94,.16); color: #4ade80; }
-    .badge.partial { background: rgba(245,158,11,.16); color: #fbbf24; }
-    .badge.reject { background: rgba(239,68,68,.16); color: #f87171; }
-    .badge.query { background: rgba(168,85,247,.16); color: #c084fc; }
+    .badge.approve { background: rgba(82,163,122,.15); color: var(--approve); }
+    .badge.partial { background: rgba(201,146,69,.15); color: var(--partial); }
+    .badge.reject { background: rgba(201,95,99,.15); color: var(--reject); }
+    .badge.query { background: rgba(152,126,201,.16); color: var(--query); }
     .badge.pending { background: rgba(148,163,184,.16); color: var(--muted); }
     .chip { display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 6px; background: var(--surface-2); font-size: 11px; color: var(--text); }
 
