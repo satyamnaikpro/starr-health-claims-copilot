@@ -929,6 +929,86 @@
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     }
 
+    function exportActiveClaimPdf() {
+      if (!activeClaimData) return;
+      const c = activeClaimData;
+      const f = c.fields || {};
+      const src = c.field_sources || {};
+      const esc = (v) => String(v == null ? "-" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const billed = f.total_billed != null ? Number(f.total_billed) : null;
+      const payable = c.payable_amount != null ? Number(c.payable_amount) : null;
+      const deducted = (billed != null && payable != null) ? Math.max(0, billed - payable) : null;
+
+      const fieldRows = [
+        ["Patient Name", f.patient_name, src.patient_name],
+        ["Hospital", f.hospital_name, src.hospital_name],
+        ["Admission Date", f.admission_date, src.admission_date],
+        ["Discharge Date", f.discharge_date, src.discharge_date],
+        ["Diagnosis", f.diagnosis, src.diagnosis],
+        ["Total Billed", billed != null ? "INR " + billed.toLocaleString() : "-", src.total_billed],
+      ].map(([k, v, s]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v || "-")}</strong></td><td>${esc(s || "-")}</td></tr>`).join("");
+
+      const traceRows = (c.calculation_trace || []).map(st =>
+        `<tr><td>Cl. ${esc(st.clause)}</td><td>${esc(st.label)}</td><td class="num">INR ${Number(st.before_amount).toLocaleString()}</td><td class="num neg">-INR ${Number(st.deduction).toLocaleString()}</td><td class="num"><strong>INR ${Number(st.after_amount).toLocaleString()}</strong></td></tr>`
+      ).join("");
+
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(c.claim_id)} Adjudication Report</title>
+      <style>
+        @page { size: A4; margin: 14mm; }
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #0f172a; margin: 0; font-size: 12px; line-height: 1.45; }
+        .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
+        .brand { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #475569; font-weight: 700; }
+        h1 { margin: 2px 0 0; font-size: 20px; }
+        .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; border: 1px solid #cbd5e1; }
+        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; }
+        .box .k { font-size: 10px; text-transform: uppercase; color: #64748b; }
+        .box .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+        h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin: 14px 0 6px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        th, td { border: 1px solid #e2e8f0; padding: 6px 9px; text-align: left; font-size: 11.5px; }
+        th { background: #f8fafc; color: #475569; font-size: 10.5px; text-transform: uppercase; }
+        .num { text-align: right; } .neg { color: #dc2626; }
+        .foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #64748b; display: flex; justify-content: space-between; }
+      </style></head><body>
+        <div class="head">
+          <div><div class="brand">Starr Health Claims Copilot · Deterministic Adjudication Report</div><h1>${esc(c.claim_id)} · ${esc(c.policy_number)}</h1></div>
+          <div style="text-align:right;">
+            <span class="pill">${esc(c.decision)}</span>
+            <div style="font-size:11px;color:#475569;margin-top:4px;">Rules ${esc(c.rules_version || "v1")} · ${esc(c.claim_type || "inpatient")} · Network: ${c.network === true ? "Yes" : (c.network === false ? "No" : "Unknown")}</div>
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="box"><div class="k">Total Billed</div><div class="v">${billed != null ? "INR " + billed.toLocaleString() : "-"}</div></div>
+          <div class="box"><div class="k">Deducted</div><div class="v neg">${deducted != null ? "-INR " + deducted.toLocaleString() : "-"}</div></div>
+          <div class="box" style="background:#f0f9ff;border-color:#7dd3fc;"><div class="k">Final Payable</div><div class="v">${payable != null ? "INR " + payable.toLocaleString() : "Pending"}</div></div>
+        </div>
+        <div class="box" style="margin-bottom:12px;"><strong>Reason:</strong> ${esc(c.reason)} &nbsp;|&nbsp; <strong>Clauses:</strong> ${esc((c.policy_clauses || []).map(x => "Cl. " + x).join(", ") || "None")} &nbsp;|&nbsp; <strong>Fraud Flags:</strong> ${esc((c.fraud_flags || []).join(", ") || "None")}</div>
+        <h2>Extracted Fields &amp; Source Pages</h2>
+        <table><thead><tr><th>Field</th><th>Extracted Value</th><th>Source File</th></tr></thead><tbody>${fieldRows}</tbody></table>
+        ${traceRows ? `<h2>Deterministic Calculation Breakdown</h2><table><thead><tr><th>Clause</th><th>Step</th><th class="num">Before</th><th class="num">Deducted</th><th class="num">After</th></tr></thead><tbody>${traceRows}</tbody></table>` : ""}
+        <div class="foot"><span>Generated from Starr Health Claims Copilot (Zero LLM Math)</span><span>${new Date().toISOString()}</span></div>
+      </body></html>`;
+
+      const frame = document.createElement("iframe");
+      frame.style.position = "fixed";
+      frame.style.right = "0";
+      frame.style.bottom = "0";
+      frame.style.width = "0";
+      frame.style.height = "0";
+      frame.style.border = "0";
+      document.body.appendChild(frame);
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(html);
+      doc.close();
+      frame.contentWindow.focus();
+      setTimeout(() => {
+        frame.contentWindow.print();
+        setTimeout(() => frame.remove(), 1500);
+      }, 120);
+    }
+
     function closeDocModal() {
       document.getElementById("docModal").classList.add("hidden");
       document.getElementById("modalBody").innerHTML = "";
@@ -1368,7 +1448,14 @@
             <span class="chip" style="margin:0;">Rules ${c.rules_version || "v1"}</span>
             <span class="chip" style="margin:0;">${c.claim_type || "inpatient"}</span>
             <span class="badge ${c.decision}">${c.decision}</span>
-            <button class="secondary" type="button" style="padding:4px 9px;font-size:11px;" onclick="downloadActiveClaimJson()" title="Download claim adjudication report JSON">Download JSON</button>
+            <button class="secondary" type="button" style="padding:4px 8px;font-size:11px;display:inline-flex;align-items:center;gap:4px;" onclick="downloadActiveClaimJson()" title="Download extracted &amp; adjudicated data as JSON">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>JSON</span>
+            </button>
+            <button class="secondary" type="button" style="padding:4px 8px;font-size:11px;display:inline-flex;align-items:center;gap:4px;" onclick="exportActiveClaimPdf()" title="Print / Save formatted adjudication report as PDF">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>PDF</span>
+            </button>
           </div>
         </div>
 
