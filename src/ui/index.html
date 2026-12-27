@@ -100,17 +100,15 @@
     .badge.pending { background: rgba(148,163,184,.14); color: #cbd5e1; }
     .chip { display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; color: var(--text); }
 
-    .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
-    .doc-card { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 12px; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; width: 100%; }
-    .doc-card:hover { border-color: var(--accent); background: var(--surface-hover); filter: none; }
-    .doc-card.disabled { border-style: dashed; color: var(--muted); cursor: default; }
-    .doc-card.disabled:hover { border-color: var(--border); background: var(--surface-2); }
-    .doc-tag { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,.06); flex-shrink: 0; }
-    .doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .thumb-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .thumb-btn { padding: 0; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: #070c17; width: 58px; height: 58px; display: block; }
-    .thumb-btn:hover { border-color: var(--accent); filter: none; }
-    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .doc-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 6px; }
+    .doc-tile { padding: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; display: flex; flex-direction: column; transition: border-color .15s, transform .12s; width: 100%; }
+    .doc-tile:hover { border-color: var(--accent); transform: translateY(-1px); filter: none; }
+    .doc-tile.disabled { border-style: dashed; color: var(--muted); cursor: default; transform: none; }
+    .doc-tile-preview { position: relative; width: 100%; height: 84px; background: #070c17; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .doc-tile-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .doc-tile-preview iframe { width: 250%; height: 250%; border: none; background: #fff; transform: scale(0.4); transform-origin: top left; position: absolute; top: 0; left: 0; pointer-events: none; }
+    .doc-tile-badge { position: absolute; top: 5px; left: 5px; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: rgba(8,13,26,.82); letter-spacing: .04em; z-index: 2; }
+    .doc-tile-foot { padding: 5px 7px; font-size: 10.8px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-top: 1px solid var(--border); width: 100%; }
 
     .audit-item { padding: 9px 11px; border-left: 3px solid var(--accent); background: var(--surface-2); margin-bottom: 8px; font-size: 12px; border-radius: 6px; }
     .section-title { font-size: 12px; font-weight: 650; color: var(--text); margin: 0 0 6px; letter-spacing: .01em; }
@@ -301,7 +299,7 @@
     <div class="modal-card" role="dialog" aria-modal="true">
       <div class="modal-head">
         <div class="modal-title">
-          <span id="modalBadge" class="doc-tag">PDF</span>
+          <span id="modalBadge" style="font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);flex-shrink:0;">PDF</span>
           <span id="modalFileName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">document</span>
           <span id="modalClaimId" style="font-size:12px;color:var(--muted);font-weight:400;"></span>
         </div>
@@ -471,30 +469,31 @@
       const c = r.data;
       const clauses = (c.policy_clauses || []).map(cl => `<span class="chip">Cl. ${cl}</span>`).join("") || "<span style='color:var(--muted);font-size:12px;'>None</span>";
       const canLoadFiles = c.files_available === true;
-      const files = (c.files || []).map(f => {
+      const docTiles = (c.files || []).map(f => {
         const isImg = /\.(jpe?g|png|webp)$/i.test(f);
         const typeLabel = isImg ? "IMG" : "PDF";
         const typeColor = isImg ? "#38bdf8" : "#f59e0b";
         const href = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(f)}`;
         if (canLoadFiles) {
-          return `<button type="button" class="doc-card" onclick="openDocModal('${c.claim_id}','${f}','${href}',${isImg})">
-            <span class="doc-tag" style="color:${typeColor};">${typeLabel}</span>
-            <span class="doc-name">${f}</span>
+          const previewHtml = isImg
+            ? `<img src="${href}" alt="${f}" loading="lazy" onerror="this.style.display='none'" />`
+            : `<iframe src="${href}#toolbar=0&navpanes=0&scrollbar=0&view=FitH" title="${f}" loading="lazy" scrolling="no" tabindex="-1"></iframe>`;
+          return `<button type="button" class="doc-tile" onclick="openDocModal('${c.claim_id}','${f}','${href}',${isImg})" title="Click to preview ${f}">
+            <div class="doc-tile-preview">
+              <span class="doc-tile-badge" style="color:${typeColor};">${typeLabel}</span>
+              ${previewHtml}
+            </div>
+            <div class="doc-tile-foot">${f}</div>
           </button>`;
         }
-        return `<div class="doc-card disabled">
-          <span class="doc-tag" style="color:${typeColor};">${typeLabel}</span>
-          <span class="doc-name">${f}</span>
+        return `<div class="doc-tile disabled">
+          <div class="doc-tile-preview">
+            <span class="doc-tile-badge" style="color:${typeColor};">${typeLabel}</span>
+            <span style="font-size:11px;color:var(--muted);">No file</span>
+          </div>
+          <div class="doc-tile-foot">${f}</div>
         </div>`;
       }).join("");
-      const imgThumbs = canLoadFiles
-        ? (c.files || []).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).slice(0, 6).map(f => {
-            const src = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(f)}`;
-            return `<button type="button" class="thumb-btn" onclick="openDocModal('${c.claim_id}','${f}','${src}',true)" title="Preview ${f}">
-              <img src="${src}" alt="${f}" onerror="this.parentElement.style.display='none'" />
-            </button>`;
-          }).join("")
-        : "";
       const storageBanner = !canLoadFiles
         ? `<div class="banner-info"><strong>Serverless preview mode (bom1 Mumbai):</strong> Raw PII claim scans are excluded from Git for data-residency compliance. Connect object storage via <code>CLAIMS_FILE_BASE_URL</code> or run <code>docker compose up</code> to preview all 286 scans.</div>`
         : "";
@@ -600,11 +599,8 @@
         ${traceBlock}
 
         <div style="margin-bottom:10px;">
-          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Claim Documents (${c.file_count})${canLoadFiles ? " · click to preview" : ""}</div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
-            <div class="doc-grid" style="flex:1;min-width:220px;margin-top:0;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;">${files}</div>
-            ${imgThumbs ? `<div class="thumb-strip" style="margin-top:0;gap:6px;">${imgThumbs}</div>` : ""}
-          </div>
+          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Claim Documents (${c.file_count})${canLoadFiles ? " · click any card to preview" : ""}</div>
+          <div class="doc-gallery">${docTiles}</div>
           ${storageBanner}
         </div>
 
