@@ -207,6 +207,19 @@
     .doc-tile-preview { position: relative; width: 100%; height: 84px; background: var(--input-bg); overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .doc-tile-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .doc-tile-preview iframe { width: 250%; height: 250%; border: none; background: #fff; transform: scale(0.4); transform-origin: top left; position: absolute; top: 0; left: 0; pointer-events: none; }
+    .spec-sheet { border: 1px solid var(--border); border-radius: 12px; background: var(--input-bg); overflow: hidden; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 680px) { .spec-sheet { grid-template-columns: 1fr; } }
+    .spec-cell { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--border); min-width: 0; }
+    .spec-cell:nth-child(odd) { border-right: 1px solid var(--border); }
+    @media (max-width: 680px) { .spec-cell:nth-child(odd) { border-right: none; } }
+    .spec-cell:nth-last-child(-n+2) { border-bottom: none; }
+    @media (max-width: 680px) { .spec-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); } .spec-cell:last-child { border-bottom: none; } }
+    .spec-meta { min-width: 0; }
+    .spec-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .spec-val { font-size: 13px; font-weight: 650; color: var(--text); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .src-link { display: inline-flex; align-items: center; gap: 4px; background: transparent; border: none; padding: 3px 6px; border-radius: 6px; font-size: 11px; font-weight: 500; color: var(--muted); cursor: pointer; flex-shrink: 0; transition: color .14s, background .14s; }
+    .src-link:hover { color: var(--accent); background: var(--accent-dim); filter: none; }
+    .src-link svg { width: 12px; height: 12px; flex-shrink: 0; opacity: .8; }
     .doc-tile-badge { position: absolute; top: 5px; left: 5px; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: rgba(8,13,26,.82); letter-spacing: .04em; z-index: 2; }
     .doc-tile-foot { padding: 5px 7px; font-size: 10.8px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-top: 1px solid var(--border); width: 100%; }
 
@@ -1123,26 +1136,30 @@
       const fieldTiles = fieldLabels.filter(([k]) => fieldMap[k] != null && fieldMap[k] !== "").map(([k, lbl]) => {
         const val = k === "total_billed" ? "INR " + Number(fieldMap[k]).toLocaleString() : fieldMap[k];
         const srcFile = fieldSources[k];
-        let srcPill = "";
+        let srcLink = "";
         if (srcFile) {
           const isImg = /\.(jpe?g|png|webp)$/i.test(srcFile);
           const srcUrl = `/api/claims/${encodeURIComponent(c.claim_id)}/files/${encodeURIComponent(srcFile)}`;
-          srcPill = canLoadFiles
-            ? `<button type="button" class="chip" style="margin:0;padding:1px 6px;font-size:10px;cursor:pointer;color:var(--accent);flex-shrink:0;" onclick="openDocModal('${c.claim_id}','${srcFile}','${srcUrl}',${isImg})" title="Preview ${srcFile}">${srcFile}</button>`
-            : `<span class="chip" style="margin:0;padding:1px 6px;font-size:10px;flex-shrink:0;">${srcFile}</span>`;
+          const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+          srcLink = canLoadFiles
+            ? `<button type="button" class="src-link" onclick="openDocModal('${c.claim_id}','${srcFile}','${srcUrl}',${isImg})" title="Open source ${srcFile}">${icon}<span>${srcFile}</span></button>`
+            : `<span class="src-link" style="cursor:default;">${icon}<span>${srcFile}</span></span>`;
         }
-        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);min-width:0;">
-          <div style="min-width:0;">
-            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">${lbl}</div>
-            <div style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${val}</div>
+        return `<div class="spec-cell">
+          <div class="spec-meta">
+            <div class="spec-lbl">${lbl}</div>
+            <div class="spec-val" title="${String(val).replace(/"/g, '&quot;')}">${val}</div>
           </div>
-          ${srcPill}
+          ${srcLink}
         </div>`;
       }).join("");
       const fieldsBlock = fieldTiles
-        ? `<div style="margin-bottom:10px;">
-            <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Extracted Fields &amp; Source Pages</div>
-            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">${fieldTiles}</div>
+        ? `<div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div class="section-title" style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Extracted Fields &amp; Source Pages</div>
+              <span style="font-size:10.5px;color:var(--muted);">Click source to verify</span>
+            </div>
+            <div class="spec-sheet">${fieldTiles}</div>
           </div>`
         : "";
 
