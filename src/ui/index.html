@@ -199,6 +199,20 @@
     .g-starter { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: 10px; background: transparent; border: none; color: var(--muted); font-size: 13px; font-weight: 450; text-align: left; cursor: pointer; }
     .g-starter:hover { background: var(--surface-2); color: var(--text); filter: none; }
     .g-starter svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .8; }
+    @keyframes msgUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseDot { 0%, 80%, 100% { opacity: .25; transform: scale(.85); } 40% { opacity: 1; transform: scale(1); } }
+    .chat-thread { flex: 1; overflow-y: auto; padding: 20px 24px 12px; max-width: 780px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .chat-spacer { flex: 1 1 auto; }
+    .msg-user { align-self: flex-end; max-width: 74%; padding: 11px 16px; border-radius: 18px 18px 4px 18px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.5; color: var(--text); animation: msgUp .18s ease-out; }
+    [data-theme="light"] .msg-user { background: #e8edf5; }
+    .msg-ai { align-self: flex-start; width: 100%; max-width: 100%; position: relative; padding-right: 28px; font-size: 14px; line-height: 1.65; color: var(--text); animation: msgUp .18s ease-out; }
+    .msg-ai ul { margin: 8px 0 10px; padding-left: 20px; }
+    .msg-ai li { margin-bottom: 4px; }
+    .msg-meta { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 11px; color: var(--muted); }
+    .typing-dots { display: inline-flex; align-items: center; gap: 4px; padding: 6px 2px; }
+    .typing-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); animation: pulseDot 1.2s infinite ease-in-out; }
+    .typing-dots span:nth-child(2) { animation-delay: .18s; }
+    .typing-dots span:nth-child(3) { animation-delay: .36s; }
     .topbar { height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; border-bottom: 1px solid var(--border); background: var(--topbar-bg); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 20; flex-shrink: 0; }
     .topbar-sep { width: 1px; height: 22px; background: var(--border-strong); margin: 0 2px; }
     .profile-wrap { position: relative; }
@@ -718,22 +732,22 @@
                 <button type="button" class="g-mode-pill" id="modeClaimBtn" onclick="setCopilotMode('claim')">Selected Claim</button>
               </div>
               <div class="gemini-starters">
-                <button type="button" class="g-starter" onclick="askCopilot('Give a complete portfolio summary across all claims including total payable and decision counts.')">
+                <button type="button" class="g-starter" onclick="setCopilotMode('portfolio');askCopilot('Give a complete portfolio summary across all claims including total payable and decision counts.')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
                   <span>Summarize portfolio payouts &amp; decision counts</span>
                 </button>
-                <button type="button" class="g-starter" onclick="askCopilot('Which claims triggered Clause 7.4 fraud alerts and why?')">
+                <button type="button" class="g-starter" onclick="setCopilotMode('portfolio');askCopilot('Which claims triggered Clause 7.4 fraud alerts and why?')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   <span>Which claims triggered Clause 7.4 fraud alerts?</span>
                 </button>
-                <button type="button" class="g-starter" onclick="askCopilot('How many day-care or M7 v2 claims are in the queue and how do the rules work?')">
+                <button type="button" class="g-starter" onclick="setCopilotMode('portfolio');askCopilot('How many day-care or M7 v2 claims are in the queue and how do the rules work?')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   <span>Explain M7 v2 day-care &amp; non-network rules</span>
                 </button>
               </div>
             </div>
 
-            <div id="copilotFeed" class="hidden" style="flex:1;overflow-y:auto;padding:18px 24px;max-width:780px;width:100%;margin:0 auto;"></div>
+            <div id="copilotFeed" class="chat-thread hidden"><div class="chat-spacer"></div></div>
 
             <div id="copilotBottomBar" class="hidden" style="padding:12px 20px 18px;display:flex;justify-content:center;">
               <div class="gemini-pill">
@@ -1456,18 +1470,57 @@
 
     function clearCopilotFeed() {
       const feed = document.getElementById("copilotFeed");
-      feed.innerHTML = "";
+      feed.innerHTML = `<div class="chat-spacer"></div>`;
       feed.classList.add("hidden");
       document.getElementById("copilotBottomBar").classList.add("hidden");
       document.getElementById("copilotTopActions").classList.add("hidden");
       document.getElementById("copilotHero").classList.remove("hidden");
     }
 
-    function removeCopilotEntry(btn) {
-      const entry = btn.closest(".chat-entry");
-      if (entry) entry.remove();
+    function removeCopilotTurn(btn) {
+      const ai = btn.closest(".msg-ai");
+      if (ai) {
+        const prev = ai.previousElementSibling;
+        if (prev && prev.classList.contains("msg-user")) prev.remove();
+        ai.remove();
+      }
       const feed = document.getElementById("copilotFeed");
-      if (!feed.querySelector(".chat-entry")) clearCopilotFeed();
+      if (!feed.querySelector(".msg-ai, .msg-user")) clearCopilotFeed();
+    }
+
+    function formatCopilotMd(raw) {
+      let s = String(raw || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      const lines = s.split("\n");
+      let out = [], inUl = false;
+      for (const ln of lines) {
+        const m = ln.match(/^\s*[\*\-]\s+(.+)$/);
+        if (m) {
+          if (!inUl) { out.push("<ul>"); inUl = true; }
+          out.push("<li>" + m[1] + "</li>");
+        } else {
+          if (inUl) { out.push("</ul>"); inUl = false; }
+          out.push(ln.trim() ? `<p style="margin:0 0 8px;">${ln}</p>` : "");
+        }
+      }
+      if (inUl) out.push("</ul>");
+      return out.join("");
+    }
+
+    async function typewriteInto(el, fullText, feed) {
+      const words = String(fullText || "").split(/(\s+)/);
+      let acc = "";
+      const step = words.length > 140 ? 4 : 2;
+      for (let i = 0; i < words.length; i += step) {
+        acc += words.slice(i, i + step).join("");
+        el.innerHTML = formatCopilotMd(acc);
+        feed.scrollTop = feed.scrollHeight;
+        await new Promise(r => setTimeout(r, 14));
+      }
+      el.innerHTML = formatCopilotMd(fullText);
+      feed.scrollTop = feed.scrollHeight;
     }
 
     const _trashSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
@@ -1487,6 +1540,19 @@
       document.getElementById("copilotBottomBar").classList.remove("hidden");
       if (sendBtn) sendBtn.disabled = true;
 
+      // 1. Immediately append user bubble on the right
+      const userBubble = document.createElement("div");
+      userBubble.className = "msg-user";
+      userBubble.textContent = question;
+      feed.appendChild(userBubble);
+
+      // 2. Immediately append AI placeholder with pulsing typing indicator
+      const aiMsg = document.createElement("div");
+      aiMsg.className = "msg-ai";
+      aiMsg.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
+      feed.appendChild(aiMsg);
+      feed.scrollTop = feed.scrollHeight;
+
       const claimId = scopeSel ? scopeSel.value : "";
       try {
         const r = await api("/api/copilot/ask", {
@@ -1497,29 +1563,20 @@
         const cites = (r.data.citations || []).map(x => `<span class="chip" style="font-size:10.5px;padding:2px 7px;">${x}</span>`).join("");
         const scopeTag = r.data.claim_id === "ALL" ? `Portfolio (${allClaims.length})` : r.data.claim_id;
         const modelTag = r.data.model ? `<span class="chip" style="font-size:10px;padding:1px 6px;color:var(--accent);">${r.data.model}</span>` : "";
-        const entry = document.createElement("div");
-        entry.className = "chat-entry";
-        entry.style.padding = "12px 34px 12px 14px";
-        entry.style.marginBottom = "10px";
-        entry.innerHTML = `
-          <button type="button" class="chat-del" onclick="removeCopilotEntry(this)" title="Delete message" aria-label="Delete message">${_trashSvg}</button>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11px;color:var(--muted);">
-            <strong style="color:var(--text);">${scopeTag}</strong>
-            <span>· ${question}</span>
-            ${modelTag}
-          </div>
-          <div style="font-size:13px;line-height:1.55;white-space:pre-wrap;">${r.data.answer}</div>
-          ${cites ? `<div style="margin-top:8px;">${cites}</div>` : ""}
+
+        aiMsg.innerHTML = `
+          <button type="button" class="chat-del" onclick="removeCopilotTurn(this)" title="Delete turn" aria-label="Delete turn">${_trashSvg}</button>
+          <div class="msg-meta"><strong style="color:var(--text);">${scopeTag}</strong>${modelTag}</div>
+          <div class="msg-body"></div>
+          ${cites ? `<div style="margin-top:6px;">${cites}</div>` : ""}
         `;
-        feed.appendChild(entry);
-        feed.scrollTop = feed.scrollHeight;
+        await typewriteInto(aiMsg.querySelector(".msg-body"), r.data.answer, feed);
       } catch (err) {
-        const entry = document.createElement("div");
-        entry.className = "chat-entry";
-        entry.innerHTML = `<button type="button" class="chat-del" onclick="removeCopilotEntry(this)">${_trashSvg}</button><div style="color:#f87171;font-size:12.5px;">${String(err.message || err)}</div>`;
-        feed.appendChild(entry);
+        aiMsg.innerHTML = `<button type="button" class="chat-del" onclick="removeCopilotTurn(this)">${_trashSvg}</button><div style="color:#f87171;font-size:13px;">${String(err.message || err)}</div>`;
       } finally {
         if (sendBtn) sendBtn.disabled = false;
+        const botIn = document.getElementById("copilotInputBottom");
+        if (botIn) botIn.focus();
       }
     }
 
