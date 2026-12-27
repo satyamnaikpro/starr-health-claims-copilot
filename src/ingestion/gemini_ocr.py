@@ -81,6 +81,8 @@ class GeminiVisionOCRProvider:
 
     def extract_text(self, file_path: Path, page_number: int = 1) -> str:
         raw_bytes = file_path.read_bytes()
+        if file_path.suffix.lower() in {".txt", ".md", ".json", ".csv"}:
+            return raw_bytes.decode("utf-8", errors="ignore")
         file_hash = hashlib.sha256(raw_bytes).hexdigest()
         cache_file = self._cache_path(file_hash)
         if cache_file.exists():

@@ -20,6 +20,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import threading
 import time
@@ -171,6 +172,55 @@ def _claim_from_eval_payload(body: dict[str, Any]) -> tuple[ExtractedClaimData, 
             source="eval_payload",
         )
     return claim, member
+
+
+_ALLOWED_UPLOAD_EXTS = {".pdf", ".jpg", ".jpeg", ".png", ".webp", ".txt"}
+_MAX_UPLOAD_FILES = 12
+_MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB total decoded
+
+
+def _safe_filename(name: str, fallback: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(name or fallback).name).strip("._")
+    if not cleaned:
+        cleaned = fallback
+    ext = Path(cleaned).suffix.lower()
+    if ext not in _ALLOWED_UPLOAD_EXTS:
+        cleaned = f"{Path(cleaned).stem or 'file'}.txt"
+    return cleaned
+
+
+def _save_uploaded_files(claim_id: str, file_items: list[dict[str, Any]], dest_root: Path) -> list[Path]:
+    """Decode base64-uploaded files safely under dest_root/<claim_id>/."""
+    if len(file_items) > _MAX_UPLOAD_FILES:
+        raise ValueError(f"Maximum {_MAX_UPLOAD_FILES} files allowed per claim upload")
+    safe_claim = re.sub(r"[^A-Za-z0-9_-]+", "_", Path(claim_id).name).strip("_") or "CLM_NEW"
+    claim_dir = dest_root / safe_claim
+    claim_dir.mkdir(parents=True, exist_ok=True)
+    saved: list[Path] = []
+    total_bytes = 0
+    used_names: set[str] = set()
+    for idx, item in enumerate(file_items, start=1):
+        raw_name = str(item.get("filename") or item.get("name") or f"upload_{idx}.pdf")
+        fname = _safe_filename(raw_name, f"upload_{idx}.pdf")
+        if fname in used_names:
+            p = Path(fname)
+            fname = f"{p.stem}_{idx}{p.suffix}"
+        used_names.add(fname)
+        b64 = str(item.get("content_base64") or item.get("data") or "").strip()
+        if "," in b64 and b64.startswith("data:"):
+            b64 = b64.split(",", 1)[1]
+        if not b64:
+            continue
+        raw = base64.b64decode(b64, validate=False)
+        total_bytes += len(raw)
+        if total_bytes > _MAX_UPLOAD_BYTES:
+            raise ValueError("Total upload size exceeds 10 MB limit")
+        target = claim_dir / fname
+        target.write_bytes(raw)
+        saved.append(target)
+    if not saved:
+        raise ValueError("No valid files provided for upload")
+    return saved
 
 
 def _format_eval_hook_result(claim: ExtractedClaimData, res_dict: dict[str, Any]) -> dict[str, Any]:
@@ -345,6 +395,114 @@ class WorkbenchApp:
                 self._eval_jobs[claim_id] = failed_job
             self._persist_eval_job(claim_id, failed_job)
 
+    def enqueue_uploaded_claim(
+        self,
+        claim_id: str,
+        policy_number: str,
+        network: bool | None,
+        saved_paths: list[Path],
+        actor: str,
+    ) -> str:
+        """Queue an officer-uploaded claim through IngestionQueue -> Rules -> Fraud -> Audit."""
+        queued_job: dict[str, Any] = {
+            "claim_id": claim_id,
+            "policy_number": policy_number,
+            "network": network,
+            "status": "queued",
+            "result": None,
+            "claim_summary": None,
+            "error": None,
+            "source": "upload",
+        }
+        with self._eval_lock:
+            self._eval_jobs[claim_id] = queued_job
+        self._persist_eval_job(claim_id, queued_job)
+
+        if self.sync_eval_hook:
+            self._run_uploaded_job(claim_id, policy_number, network, saved_paths, actor)
+        else:
+            self._eval_executor.submit(
+                self._run_uploaded_job, claim_id, policy_number, network, saved_paths, actor
+            )
+        return f"/api/claims/upload/{claim_id}"
+
+    def _run_uploaded_job(
+        self,
+        claim_id: str,
+        policy_number: str,
+        network: bool | None,
+        saved_paths: list[Path],
+        actor: str,
+    ) -> None:
+        with self._eval_lock:
+            if claim_id in self._eval_jobs:
+                self._eval_jobs[claim_id]["status"] = "processing"
+        try:
+            job = self._ingestion_queue.submit_claim(claim_id, saved_paths)
+            extracted = self._ingestion_queue.wait(job.job_id)
+            extracted.policy_number = policy_number or extracted.policy_number
+            if network is not None:
+                extracted.network = network
+            result = self.pipeline.adjudicate(extracted, actor=actor)
+            res_dict = result.to_dict()
+            hook_result = _format_eval_hook_result(extracted, res_dict)
+            file_names = [p.name for p in saved_paths]
+            claim_summary = {
+                "claim_id": claim_id,
+                "policy_number": extracted.policy_number or policy_number,
+                "file_count": len(file_names),
+                "files": file_names,
+                "downloaded": len(file_names),
+                "files_available": True,
+                "storage_mode": "upload",
+                "decision": res_dict["decision"],
+                "payable_amount": res_dict["payable_amount"],
+                "policy_clauses": res_dict["policy_clauses"],
+                "reason": res_dict["reason"],
+                "rules_version": res_dict.get("rules_version", "v1"),
+                "claim_type": res_dict.get("claim_type", "inpatient"),
+                "network": res_dict.get("network"),
+                "fraud_flags": res_dict.get("fraud_flags", []),
+                "fields": {
+                    "patient_name": extracted.patient_name,
+                    "hospital_name": extracted.hospital_name,
+                    "admission_date": extracted.admission_date,
+                    "discharge_date": extracted.discharge_date,
+                    "diagnosis": extracted.diagnosis,
+                    "total_billed": res_dict.get("total_billed"),
+                },
+                "field_sources": extracted.field_sources,
+                "calculation_trace": res_dict.get("calculation_trace", []),
+                "processing_ms": None,
+                "last_audit_id": res_dict.get("audit_id"),
+            }
+            with self._eval_lock:
+                self._eval_claims[claim_id] = (extracted, None, res_dict)
+                ready_job: dict[str, Any] = {
+                    "claim_id": claim_id,
+                    "policy_number": extracted.policy_number or policy_number,
+                    "network": network,
+                    "status": "ready",
+                    "result": hook_result,
+                    "claim_summary": claim_summary,
+                    "error": None,
+                    "source": "upload",
+                }
+                self._eval_jobs[claim_id] = ready_job
+            self._persist_eval_job(claim_id, ready_job)
+        except Exception as exc:  # noqa: BLE001
+            with self._eval_lock:
+                failed_job: dict[str, Any] = {
+                    "claim_id": claim_id,
+                    "status": "failed",
+                    "result": None,
+                    "claim_summary": None,
+                    "error": str(exc),
+                    "source": "upload",
+                }
+                self._eval_jobs[claim_id] = failed_job
+            self._persist_eval_job(claim_id, failed_job)
+
     def get_eval_status(self, claim_id: str) -> dict[str, Any] | None:
         with self._eval_lock:
             job = self._eval_jobs.get(claim_id)
@@ -484,6 +642,7 @@ class WorkbenchApp:
         for cid, (claim, _, res) in eval_snapshot:
             if cid in seen_ids:
                 continue
+            seen_ids.add(cid)
             items.append(
                 {
                     "claim_id": cid,
@@ -515,6 +674,22 @@ class WorkbenchApp:
                     "last_audit_id": res.get("audit_id"),
                 }
             )
+
+        # Include persisted officer-uploaded claims across serverless cold starts.
+        if self.eval_jobs_dir.exists():
+            for jf in sorted(self.eval_jobs_dir.glob("*.json")):
+                try:
+                    data = json.loads(jf.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                summary = data.get("claim_summary")
+                if not isinstance(summary, dict):
+                    continue
+                cid = summary.get("claim_id")
+                if not cid or cid in seen_ids:
+                    continue
+                seen_ids.add(cid)
+                items.append(summary)
         return items
 
     def answer_claim_question(self, claim_id: str, question: str) -> dict[str, Any]:
@@ -728,6 +903,17 @@ def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
                 self._send_json(200, {"claims": app.build_claims_list()})
                 return
 
+            if path.startswith("/api/claims/upload/"):
+                if not self._require_auth():
+                    return
+                cid = path[len("/api/claims/upload/") :].strip("/")
+                status = app.get_eval_status(cid)
+                if status is None:
+                    self._send_json(404, {"error": f"Upload job {cid} not found"})
+                    return
+                self._send_json(200, status)
+                return
+
             if path.startswith("/api/claims/"):
                 if not self._require_auth():
                     return
@@ -739,14 +925,19 @@ def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
                     target = (self.server_claims_dir() / safe_claim / safe_file).resolve()
                     base_dir = self.server_claims_dir().resolve()
                     if base_dir not in target.parents or not target.exists() or not target.is_file():
-                        if app.claims_file_base_url:
+                        upload_base = app.eval_uploads_dir.resolve()
+                        upload_target = (app.eval_uploads_dir / safe_claim / safe_file).resolve()
+                        if upload_base in upload_target.parents and upload_target.exists() and upload_target.is_file():
+                            target = upload_target
+                        elif app.claims_file_base_url:
                             remote_url = f"{app.claims_file_base_url}/{safe_claim}/{safe_file}"
                             self.send_response(302)
                             self.send_header("Location", remote_url)
                             self.end_headers()
                             return
-                        self._send_json(404, {"error": "File not mounted on this deployment"})
-                        return
+                        else:
+                            self._send_json(404, {"error": "File not mounted on this deployment"})
+                            return
                     data = target.read_bytes()
                     ctype = _FILE_CONTENT_TYPES.get(target.suffix.lower(), "application/octet-stream")
                     self.send_response(200)
@@ -817,6 +1008,44 @@ def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
                     200,
                     {"ok": True},
                     headers={"Set-Cookie": f"{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"},
+                )
+                return
+
+            if path == "/api/claims/upload":
+                actor = self._require_auth()
+                if not actor:
+                    return
+                body = self._read_json()
+                raw_cid = str(body.get("claim_id") or "").strip()
+                claim_id = (
+                    re.sub(r"[^A-Za-z0-9_-]+", "_", raw_cid).strip("_")
+                    if raw_cid
+                    else f"CLM_NEW_{uuid.uuid4().hex[:6].upper()}"
+                )
+                policy_number = str(body.get("policy_number") or "").strip()
+                if not policy_number:
+                    self._send_json(400, {"error": "policy_number is required"})
+                    return
+                network = _parse_network(body.get("network"))
+                files_payload = body.get("files") or []
+                if not isinstance(files_payload, list) or not files_payload:
+                    self._send_json(400, {"error": "At least one file is required in files[]"})
+                    return
+                try:
+                    saved_paths = _save_uploaded_files(claim_id, files_payload, app.eval_uploads_dir)
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                    return
+                status_url = app.enqueue_uploaded_claim(
+                    claim_id=claim_id,
+                    policy_number=policy_number,
+                    network=network,
+                    saved_paths=saved_paths,
+                    actor=actor,
+                )
+                self._send_json(
+                    202,
+                    {"claim_id": claim_id, "status_url": status_url, "file_count": len(saved_paths)},
                 )
                 return
 
