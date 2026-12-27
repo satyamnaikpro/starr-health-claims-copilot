@@ -722,9 +722,12 @@
         <!-- Tab: Dedicated Gemini-Style Claims Assistant -->
         <div id="tabCopilot" class="hidden">
           <div class="gemini-stage">
-            <div id="copilotTopActions" class="hidden" style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div id="copilotTopActions" class="hidden" style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span style="font-size:12px;font-weight:600;color:var(--muted);">Claims Assistant · Grounded on deterministic facts</span>
-              <button id="copilotClearBtn" type="button" style="padding:4px 10px;font-size:11.5px;border-radius:8px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.28);" onclick="clearCopilotFeed()">Clear chat</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" class="secondary" style="padding:4px 10px;font-size:11.5px;border-radius:8px;" onclick="switchTab('queue')">Back to Queue</button>
+                <button id="copilotClearBtn" type="button" style="padding:4px 10px;font-size:11.5px;border-radius:8px;background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.28);" onclick="clearCopilotFeed()">Clear chat</button>
+              </div>
             </div>
 
             <div id="copilotHero" class="gemini-hero">
@@ -769,6 +772,9 @@
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
                 <input id="copilotInputBottom" placeholder="Ask a follow-up question..." onkeydown="if(event.key==='Enter')askCopilot(null, true)" />
+                <select id="copilotScopeBottom" class="g-scope" title="Select scope" onchange="document.getElementById('copilotScope').value=this.value">
+                  <option value="">All Claims</option>
+                </select>
                 <button id="copilotSendBtnBottom" type="button" class="g-send-btn" onclick="askCopilot(null, true)" title="Send">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                 </button>
@@ -1369,14 +1375,14 @@
         (!st || c.decision === st) &&
         (!q || c.claim_id.toLowerCase().includes(q) || c.policy_number.toLowerCase().includes(q))
       );
-      document.getElementById("claimsBody").innerHTML = filtered.map(c => `
+      document.getElementById("claimsBody").innerHTML = filtered.length ? filtered.map(c => `
         <tr class="${c.claim_id === activeClaimId ? "selected" : ""}" onclick="selectClaim('${c.claim_id}')">
           <td><strong>${c.claim_id}</strong></td>
           <td style="color:var(--muted);">${c.policy_number}</td>
           <td title="${c.storage_mode === 'remote' ? 'All files served from Mumbai object storage' : (c.storage_mode === 'local' ? 'Loaded from local disk' : 'No files mounted')}">${c.files_available ? c.file_count : c.downloaded}/${c.file_count}</td>
           <td><span class="badge ${c.decision}">${c.decision}</span></td>
           <td style="text-align:right;font-variant-numeric:tabular-nums;">${c.payable_amount != null ? "INR " + Number(c.payable_amount).toLocaleString() : "-"}</td>
-        </tr>`).join("");
+        </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px 12px;">No claims match your search or filter.</td></tr>`;
     }
 
     async function selectClaim(id) {
@@ -1583,12 +1589,15 @@
     }
 
     function syncCopilotScopeOptions() {
-      const sel = document.getElementById("copilotScope");
-      if (!sel) return;
-      const prev = sel.value || activeClaimId || "";
-      sel.innerHTML = `<option value="">All Claims (${allClaims.length})</option>` +
+      const html = `<option value="">All Claims (${allClaims.length})</option>` +
         allClaims.map(c => `<option value="${c.claim_id}">${c.claim_id} · ${c.policy_number}</option>`).join("");
-      if (prev && allClaims.some(c => c.claim_id === prev)) sel.value = prev;
+      ["copilotScope", "copilotScopeBottom"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value || activeClaimId || "";
+        sel.innerHTML = html;
+        if (prev && allClaims.some(c => c.claim_id === prev)) sel.value = prev;
+      });
     }
 
     function setCopilotMode(mode) {
@@ -1661,7 +1670,11 @@
       const input = document.getElementById(fromBottom ? "copilotInputBottom" : "copilotInput");
       const feed = document.getElementById("copilotFeed");
       const sendBtn = document.getElementById(fromBottom ? "copilotSendBtnBottom" : "copilotSendBtn");
-      const scopeSel = document.getElementById("copilotScope");
+      const scopeSel = document.getElementById(fromBottom ? "copilotScopeBottom" : "copilotScope");
+      if (scopeSel) {
+        const other = document.getElementById(fromBottom ? "copilotScope" : "copilotScopeBottom");
+        if (other) other.value = scopeSel.value;
+      }
       const question = (preset || (input && input.value) || "").trim();
       if (!question) return;
       if (input) input.value = "";
