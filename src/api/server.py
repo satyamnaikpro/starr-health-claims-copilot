@@ -22,6 +22,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import threading
 import time
 import urllib.request
@@ -274,6 +275,7 @@ class WorkbenchApp:
         self.claims_file_base_url = os.getenv("CLAIMS_FILE_BASE_URL", "").strip().rstrip("/")
         self.eval_uploads_dir = eval_uploads_dir or (REPO_ROOT / "data" / "eval_uploads")
         self.eval_jobs_dir = self.audit_log.path.parent / "eval_jobs"
+        self._deletions_path = self.audit_log.path.parent / "deleted_items.json"
         self.pg_store = PostgresStore()
         self.claims_index = load_claims_index(app_cfg.claims_index_path)
         self.seed_decisions: dict[str, dict[str, Any]] = {}
@@ -551,7 +553,83 @@ class WorkbenchApp:
         )
         return {"claim_id": claim_id, "network": network, "audit_id": event.audit_id}
 
+    def _load_deletions(self) -> dict[str, Any]:
+        if not self._deletions_path.exists():
+            return {"claims": [], "files": {}}
+        try:
+            data = json.loads(self._deletions_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return {"claims": list(data.get("claims", [])), "files": dict(data.get("files", {}))}
+        except (OSError, ValueError):
+            pass
+        return {"claims": [], "files": {}}
+
+    def _save_deletions(self, data: dict[str, Any]) -> None:
+        try:
+            self._deletions_path.parent.mkdir(parents=True, exist_ok=True)
+            self._deletions_path.write_text(json.dumps(data), encoding="utf-8")
+        except OSError:
+            pass
+
+    def delete_claim(self, claim_id: str, actor: str) -> dict[str, Any]:
+        safe_claim = Path(claim_id).name
+        with self._eval_lock:
+            self._eval_claims.pop(claim_id, None)
+            self._eval_jobs.pop(claim_id, None)
+        job_file = self.eval_jobs_dir / f"{safe_claim}.json"
+        if job_file.exists():
+            try:
+                job_file.unlink()
+            except OSError:
+                pass
+        up_dir = self.eval_uploads_dir / safe_claim
+        if up_dir.exists() and up_dir.is_dir():
+            shutil.rmtree(up_dir, ignore_errors=True)
+        dels = self._load_deletions()
+        if claim_id not in dels["claims"]:
+            dels["claims"].append(claim_id)
+        dels["files"].pop(claim_id, None)
+        self._save_deletions(dels)
+        ev = self.audit_log.record(claim_id=claim_id, actor=actor, action="claim_deleted", payload={})
+        return {"deleted": True, "claim_id": claim_id, "audit_id": ev.audit_id}
+
+    def delete_claim_file(self, claim_id: str, filename: str, actor: str) -> dict[str, Any]:
+        safe_claim = Path(claim_id).name
+        safe_file = Path(filename).name
+        up_file = self.eval_uploads_dir / safe_claim / safe_file
+        if up_file.exists() and up_file.is_file():
+            try:
+                up_file.unlink()
+            except OSError:
+                pass
+        job_file = self.eval_jobs_dir / f"{safe_claim}.json"
+        if job_file.exists():
+            try:
+                job = json.loads(job_file.read_text(encoding="utf-8"))
+                summary = job.get("claim_summary")
+                if isinstance(summary, dict) and isinstance(summary.get("files"), list):
+                    summary["files"] = [f for f in summary["files"] if f != safe_file]
+                    summary["file_count"] = len(summary["files"])
+                    summary["downloaded"] = len(summary["files"])
+                    job_file.write_text(json.dumps(job), encoding="utf-8")
+            except (OSError, ValueError):
+                pass
+        dels = self._load_deletions()
+        fmap = dels.setdefault("files", {})
+        cur = list(fmap.get(claim_id, []))
+        if safe_file not in cur:
+            cur.append(safe_file)
+        fmap[claim_id] = cur
+        self._save_deletions(dels)
+        ev = self.audit_log.record(claim_id=claim_id, actor=actor, action="file_deleted", payload={"filename": safe_file})
+        return {"deleted": True, "claim_id": claim_id, "filename": safe_file, "audit_id": ev.audit_id}
+
     def build_claims_list(self) -> list[dict[str, Any]]:
+        deletions = self._load_deletions()
+        deleted_claims = set(deletions.get("claims", []))
+        deleted_files_map: dict[str, set[str]] = {
+            k: set(v) for k, v in (deletions.get("files") or {}).items()
+        }
         events = self.audit_log.read_events()
         latest_by_claim: dict[str, dict[str, Any]] = {}
         network_by_claim: dict[str, bool | None] = {}
@@ -566,6 +644,8 @@ class WorkbenchApp:
         seen_ids: set[str] = set()
 
         for entry in self.claims_index:
+            if entry.claim_id in deleted_claims:
+                continue
             seen_ids.add(entry.claim_id)
             ev = latest_by_claim.get(entry.claim_id)
             seed = self.seed_decisions.get(entry.claim_id, {})
@@ -603,6 +683,8 @@ class WorkbenchApp:
                 calc_trace = self._eval_claims[entry.claim_id][2].get("calculation_trace", calc_trace)
 
             avail = entry.local_availability(self.claims_dir)
+            del_files = deleted_files_map.get(entry.claim_id, set())
+            visible_files = [f for f in entry.files if f not in del_files]
             if avail["downloaded"] > 0:
                 storage_mode = "local"
                 files_available = True
@@ -616,8 +698,8 @@ class WorkbenchApp:
                 {
                     "claim_id": entry.claim_id,
                     "policy_number": entry.policy_number,
-                    "file_count": len(entry.files),
-                    "files": entry.files,
+                    "file_count": len(visible_files),
+                    "files": visible_files,
                     "downloaded": avail["downloaded"],
                     "files_available": files_available,
                     "storage_mode": storage_mode,
@@ -640,16 +722,18 @@ class WorkbenchApp:
         with self._eval_lock:
             eval_snapshot = list(self._eval_claims.items())
         for cid, (claim, _, res) in eval_snapshot:
-            if cid in seen_ids:
+            if cid in seen_ids or cid in deleted_claims:
                 continue
             seen_ids.add(cid)
+            del_files = deleted_files_map.get(cid, set())
+            vis_files = [p.source_file for p in claim.pages if p.source_file not in del_files]
             items.append(
                 {
                     "claim_id": cid,
                     "policy_number": claim.policy_number or "-",
-                    "file_count": len(claim.pages),
-                    "files": [p.source_file for p in claim.pages],
-                    "downloaded": len(claim.pages),
+                    "file_count": len(vis_files),
+                    "files": vis_files,
+                    "downloaded": len(vis_files),
                     "decision": res["decision"],
                     "payable_amount": res["payable_amount"],
                     "policy_clauses": res["policy_clauses"],
@@ -686,7 +770,7 @@ class WorkbenchApp:
                 if not isinstance(summary, dict):
                     continue
                 cid = summary.get("claim_id")
-                if not cid or cid in seen_ids:
+                if not cid or cid in seen_ids or cid in deleted_claims:
                     continue
                 seen_ids.add(cid)
                 items.append(summary)
@@ -1159,17 +1243,47 @@ def make_workbench_handler(app: WorkbenchApp) -> type[BaseHTTPRequestHandler]:
                 except ValueError as exc:
                     self._send_json(400, {"error": str(exc)})
                     return
+                # If editing an existing uploaded claim, clear any previous deletion marker & include remaining files.
+                dels = app._load_deletions()
+                if claim_id in dels["claims"]:
+                    dels["claims"] = [x for x in dels["claims"] if x != claim_id]
+                    app._save_deletions(dels)
+                claim_dir = app.eval_uploads_dir / Path(claim_id).name
+                all_paths = sorted(p for p in claim_dir.iterdir() if p.is_file()) if claim_dir.exists() else saved_paths
                 status_url = app.enqueue_uploaded_claim(
                     claim_id=claim_id,
                     policy_number=policy_number,
                     network=network,
-                    saved_paths=saved_paths,
+                    saved_paths=all_paths,
                     actor=actor,
                 )
                 self._send_json(
                     202,
-                    {"claim_id": claim_id, "status_url": status_url, "file_count": len(saved_paths)},
+                    {"claim_id": claim_id, "status_url": status_url, "file_count": len(all_paths)},
                 )
+                return
+
+            if path.startswith("/api/claims/") and path.endswith("/files/delete"):
+                actor = self._require_auth()
+                if not actor:
+                    return
+                claim_id = path[len("/api/claims/") : -len("/files/delete")].strip("/")
+                body = self._read_json()
+                fname = str(body.get("filename") or "").strip()
+                if not fname:
+                    self._send_json(400, {"error": "filename is required"})
+                    return
+                res = app.delete_claim_file(claim_id, fname, actor=actor)
+                self._send_json(200, res)
+                return
+
+            if path.startswith("/api/claims/") and path.endswith("/delete"):
+                actor = self._require_auth()
+                if not actor:
+                    return
+                claim_id = path[len("/api/claims/") : -len("/delete")].strip("/")
+                res = app.delete_claim(claim_id, actor=actor)
+                self._send_json(200, res)
                 return
 
             if path == "/api/copilot/ask":
