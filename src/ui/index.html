@@ -165,33 +165,40 @@
 
     /* Main workspace */
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--topbar-bg); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; }
-    .topbar h2 { margin: 0; font-size: 16px; font-weight: 650; }
-    .topbar-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .content { padding: 20px 24px; flex: 1; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 26px; border-bottom: 1px solid var(--border); background: var(--topbar-bg); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; }
+    .topbar h2 { margin: 0; font-size: 16px; font-weight: 650; display: inline-flex; align-items: center; gap: 8px; }
+    .content { padding: 22px 26px; flex: 1; }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-    .kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    /* Pure CSS hover info icon */
+    .info-tip { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); font-size: 10px; font-weight: 700; font-style: normal; cursor: help; flex-shrink: 0; vertical-align: middle; }
+    .info-tip:hover { border-color: var(--accent); color: var(--accent); }
+    .info-tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%); width: max-content; max-width: 250px; padding: 6px 9px; border-radius: 8px; background: #14171f; color: #f4f4f5; border: 1px solid rgba(255,255,255,.14); font-size: 11px; font-weight: 450; line-height: 1.4; white-space: normal; box-shadow: 0 10px 28px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .14s; z-index: 80; }
+    .info-tip:hover::after { opacity: 1; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; overflow: visible; }
     @media (max-width: 1280px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (max-width: 780px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .kpi { padding: 14px 16px; }
-    .kpi .lbl { font-size: 11.5px; color: var(--muted); font-weight: 500; }
-    .kpi .num { font-size: 24px; font-weight: 700; margin-top: 4px; letter-spacing: -.02em; }
+    .kpi { padding: 14px 16px; border-right: 1px solid var(--border); }
+    .kpi:last-child { border-right: none; }
+    @media (max-width: 1280px) { .kpi { border-bottom: 1px solid var(--border); } }
+    .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+    .kpi .num { font-size: 22px; font-weight: 750; margin-top: 4px; letter-spacing: -.02em; }
 
-    .workbench-grid { display: grid; grid-template-columns: minmax(360px, 1.05fr) minmax(380px, 1.2fr); gap: 16px; align-items: start; }
+    .workbench-grid { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(400px, 1.25fr); gap: 20px; align-items: start; }
     @media (max-width: 1060px) { .workbench-grid { grid-template-columns: 1fr; } .sidebar { display: none; } }
 
-    .list-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: calc(100vh - 205px); }
-    .filters { display: flex; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .list-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: calc(100vh - 190px); }
+    .filters { display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
     .table-wrap { overflow-y: auto; flex: 1; }
     table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
-    thead th { position: sticky; top: 0; z-index: 2; background: var(--th-bg); color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-    tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    thead th { position: sticky; top: 0; z-index: 2; background: var(--th-bg); color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    tbody td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
     tbody tr { cursor: pointer; transition: background .12s; }
     tbody tr:hover { background: var(--surface-2); }
     tbody tr.selected { background: var(--accent-dim); box-shadow: inset 3px 0 0 var(--accent); }
 
-    .detail-card { max-height: calc(100vh - 205px); overflow-y: auto; }
+    .detail-card { max-height: calc(100vh - 190px); overflow-y: auto; padding: 20px 22px; }
     .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
     .badge.approve { background: rgba(34,197,94,.16); color: #4ade80; }
     .badge.partial { background: rgba(245,158,11,.16); color: #fbbf24; }
@@ -561,9 +568,9 @@
 
     <div class="main">
       <div class="topbar">
-        <div>
+        <div style="display:flex;align-items:center;gap:8px;">
           <h2 id="pageTitle">Claims Adjudication Queue</h2>
-          <div class="topbar-sub" id="pageSub">Deterministic rules engine · Zero LLM math · Clause-cited decisions</div>
+          <i class="info-tip" data-tip="Deterministic policy rules engine with zero LLM math and exact clause citations.">i</i>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button type="button" onclick="openUploadModal()" title="Upload multiple claim documents">+ Upload Claim</button>
@@ -573,34 +580,38 @@
       </div>
 
       <div class="content">
-        <!-- KPI Strip -->
+        <!-- KPI Strip (Unified Airy Bar) -->
         <div class="kpis" id="kpiStrip">
-          <div class="card kpi"><div class="lbl">Total Claims</div><div class="num" id="kpiTotal">0</div></div>
-          <div class="card kpi"><div class="lbl">Approve</div><div class="num" id="kpiApprove" style="color:var(--approve)">0</div></div>
-          <div class="card kpi"><div class="lbl">Partial</div><div class="num" id="kpiPartial" style="color:var(--partial)">0</div></div>
-          <div class="card kpi"><div class="lbl">Query (Cl. 7.4)</div><div class="num" id="kpiQuery" style="color:var(--query)">0</div></div>
-          <div class="card kpi"><div class="lbl">Reject</div><div class="num" id="kpiReject" style="color:var(--reject)">0</div></div>
-          <div class="card kpi"><div class="lbl">Avg TAT (vs 4d)</div><div class="num" id="kpiTat" style="font-size:19px;color:var(--accent);padding-top:4px;">-</div></div>
-          <div class="card kpi"><div class="lbl">Audit Chain</div><div class="num" id="kpiAudit" style="font-size:15px;padding-top:6px;">-</div></div>
+          <div class="kpi"><div class="lbl">Total Claims</div><div class="num" id="kpiTotal">0</div></div>
+          <div class="kpi"><div class="lbl">Approve</div><div class="num" id="kpiApprove" style="color:var(--approve)">0</div></div>
+          <div class="kpi"><div class="lbl">Partial</div><div class="num" id="kpiPartial" style="color:var(--partial)">0</div></div>
+          <div class="kpi"><div class="lbl">Query <i class="info-tip" data-tip="Flagged under Clause 7.4 for officer review (mismatches, duplicate bills, impossible dates).">i</i></div><div class="num" id="kpiQuery" style="color:var(--query)">0</div></div>
+          <div class="kpi"><div class="lbl">Reject</div><div class="num" id="kpiReject" style="color:var(--reject)">0</div></div>
+          <div class="kpi"><div class="lbl">Avg TAT <i class="info-tip" data-tip="Average automated turnaround time vs Starr Health 4-day manual SLA.">i</i></div><div class="num" id="kpiTat" style="font-size:19px;color:var(--accent);padding-top:3px;">-</div></div>
+          <div class="kpi"><div class="lbl">Audit Chain <i class="info-tip" data-tip="SHA-256 hash-chained immutable audit log integrity check.">i</i></div><div class="num" id="kpiAudit" style="font-size:14.5px;padding-top:5px;">-</div></div>
         </div>
 
         <!-- Tab: Queue / Fraud -->
         <div id="tabQueue" class="workbench-grid">
           <div class="card list-card">
-            <div style="padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
-                <div class="section-title" style="margin:0;font-size:12.5px;" id="copilotLabel">Ask Copilot (All 60 Claims)</div>
-                <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                  <button type="button" class="secondary" style="padding:3px 7px;font-size:10.5px;" onclick="askTopCopilot('Why this payout and which clauses apply?')">Payout?</button>
-                  <button type="button" class="secondary" style="padding:3px 7px;font-size:10.5px;" onclick="askTopCopilot('Are there any fraud flags?')">Fraud?</button>
-                  <button type="button" class="secondary" style="padding:3px 7px;font-size:10.5px;" onclick="askTopCopilot('Portfolio summary across all 60 claims')">Summary</button>
+            <div style="padding:11px 14px;border-bottom:1px solid var(--border);background:var(--surface);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:8px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div class="section-title" style="margin:0;font-size:12px;" id="copilotLabel">Ask Copilot</div>
+                  <i class="info-tip" data-tip="Grounded Q&amp;A across all 60 claims or strictly on the selected claim's documents, rules, and fraud flags.">i</i>
+                </div>
+                <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;" onclick="askTopCopilot('Why this payout and which clauses apply?')">Payout?</button>
+                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;" onclick="askTopCopilot('Are there any fraud flags?')">Fraud?</button>
+                  <button type="button" class="secondary" style="padding:2px 8px;font-size:10.5px;" onclick="askTopCopilot('Portfolio summary across all 60 claims')">Summary</button>
+                  <button id="topChatClear" type="button" class="secondary hidden" style="padding:2px 7px;font-size:10.5px;" onclick="clearTopCopilot()" title="Clear chat">Clear</button>
                 </div>
               </div>
               <div style="display:flex;gap:6px;">
-                <input id="topChatInput" placeholder="Ask about selected claim or all 60 claims..." onkeydown="if(event.key==='Enter')askTopCopilot()" />
-                <button type="button" style="padding:8px 13px;" onclick="askTopCopilot()">Ask</button>
+                <input id="topChatInput" style="padding:7px 10px;font-size:12.5px;" placeholder="Ask about selected claim or all 60 claims..." onkeydown="if(event.key==='Enter')askTopCopilot()" />
+                <button type="button" style="padding:7px 13px;font-size:12.5px;" onclick="askTopCopilot()">Ask</button>
               </div>
-              <div id="topChatLog" style="margin-top:6px;max-height:110px;overflow-y:auto;"></div>
+              <div id="topChatLog" class="hidden" style="margin-top:8px;max-height:84px;overflow-y:auto;"></div>
             </div>
             <div class="filters">
               <input id="searchBox" placeholder="Search claim ID or policy..." oninput="renderTable()" />
@@ -1092,7 +1103,7 @@
     async function selectClaim(id) {
       activeClaimId = id;
       const lbl = document.getElementById("copilotLabel");
-      if (lbl) lbl.textContent = "Ask Copilot (" + id + " · or all 60 claims)";
+      if (lbl) lbl.textContent = "Ask Copilot · " + id;
       renderTable();
       const r = await api("/api/claims/" + encodeURIComponent(id));
       if (!r.ok) return;
@@ -1179,10 +1190,10 @@
         </div>`;
       }).join("");
       const fieldsBlock = fieldTiles
-        ? `<div style="margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        ? `<div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px;">
               <div class="section-title" style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Extracted Fields &amp; Source Pages</div>
-              <span style="font-size:10.5px;color:var(--muted);">Click source to verify</span>
+              <i class="info-tip" data-tip="Click any source filename on the right to open the exact scanned page.">i</i>
             </div>
             <div class="spec-sheet">${fieldTiles}</div>
           </div>`
@@ -1234,8 +1245,11 @@
         ${fieldsBlock}
         ${traceBlock}
 
-        <div style="margin-bottom:10px;">
-          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Claim Documents (${c.file_count})${canLoadFiles ? " · click any card to preview" : ""}</div>
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <div class="section-title" style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Claim Documents (${c.file_count})</div>
+            ${canLoadFiles ? `<i class="info-tip" data-tip="Click any document card below to open the full-size PDF or image preview.">i</i>` : ""}
+          </div>
           <div class="doc-gallery">${docTiles}</div>
           ${storageBanner}
         </div>
@@ -1282,12 +1296,22 @@
       `;
     }
 
+    function clearTopCopilot() {
+      const log = document.getElementById("topChatLog");
+      log.innerHTML = "";
+      log.classList.add("hidden");
+      document.getElementById("topChatClear").classList.add("hidden");
+    }
+
     async function askTopCopilot(preset) {
       const input = document.getElementById("topChatInput");
       const log = document.getElementById("topChatLog");
+      const clearBtn = document.getElementById("topChatClear");
       const question = (preset || input.value || "").trim();
       if (!question) return;
       input.value = "";
+      log.classList.remove("hidden");
+      clearBtn.classList.remove("hidden");
       const ql = question.toLowerCase();
       const wantsPortfolio = !activeClaimId || /\b(all|portfolio|summary|total payout|across|60)\b/.test(ql);
       if (wantsPortfolio) {
